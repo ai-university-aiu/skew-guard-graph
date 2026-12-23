@@ -1,0 +1,131 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/guard_alert.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "alert_identifier": {
+      "type": "string"
+    },
+    "blast_radius": {
+      "items": {
+        "properties": {
+          "criticality": {
+            "type": "string"
+          },
+          "hop_distance": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model_identifier": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_identifier",
+          "hop_distance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "deduplication_key": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "fail_threshold": {
+      "type": "number"
+    },
+    "feature_identifier": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "node_pair": {
+      "properties": {
+        "baseline_node_identifier": {
+          "type": "string"
+        },
+        "candidate_node_identifier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_node_identifier",
+        "candidate_node_identifier"
+      ],
+      "type": "object"
+    },
+    "observed_value": {
+      "type": "number"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "reason_code": {
+      "enum": [
+        "threshold_breach",
+        "transform_hash_mismatch",
+        "insufficient_data",
+        "seasonal_shift_suspected",
+        "waived_breach",
+        "waiver_expired"
+      ],
+      "type": "string"
+    },
+    "recommended_action": {
+      "enum": [
+        "halt_promotion",
+        "page_owner",
+        "review_before_promotion",
+        "collect_more_samples",
+        "compare_rolling_baseline",
+        "renew_or_remove_waiver",
+        "no_action"
+      ],
+      "type": "string"
+    },
+    "related_feature_identifiers": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sample_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "warn",
+        "critical"
+      ],
+      "type": "string"
+    },
+    "warn_threshold": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "alert_identifier",
+    "deduplication_key",
+    "node_pair",
+    "severity",
+    "reason_code",
+    "metric",
+    "observed_value",
+    "warn_threshold",
+    "fail_threshold",
+    "sample_count",
+    "explanation",
+    "blast_radius",
+    "recommended_action"
+  ],
+  "title": "guard_alert",
+  "type": "object"
+}

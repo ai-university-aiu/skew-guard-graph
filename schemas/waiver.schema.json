@@ -1,0 +1,37 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/waiver.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "created_at": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string"
+    },
+    "feature_identifier": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "owner": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "waiver_identifier": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "waiver_identifier",
+    "feature_identifier",
+    "metric",
+    "owner",
+    "expires_at"
+  ],
+  "title": "waiver",
+  "type": "object"
+}

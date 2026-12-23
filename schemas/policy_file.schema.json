@@ -1,0 +1,416 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/policy_file.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "alert_routes": {
+      "items": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "slack",
+              "pagerduty",
+              "github_checks",
+              "webhook"
+            ],
+            "type": "string"
+          },
+          "cooldown_seconds": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "destination_reference": {
+            "pattern": "^(environment:|file:|google-secret-manager://|aws-secrets-manager://|azure-key-vault://)",
+            "type": "string"
+          },
+          "minimum_severity": {
+            "enum": [
+              "info",
+              "warn",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "owner_filter": {
+            "type": "string"
+          },
+          "route_identifier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_identifier",
+          "channel",
+          "minimum_severity",
+          "destination_reference"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "allowed_destination_hosts": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "defaults": {
+      "properties": {
+        "kl_div": {
+          "properties": {
+            "baseline_mode": {
+              "enum": [
+                "fixed_training",
+                "rolling",
+                "both"
+              ],
+              "type": "string"
+            },
+            "fail_threshold": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "feature_pattern": {
+              "type": "string"
+            },
+            "hash_rule": {
+              "enum": [
+                "require_equal",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            "metric": {
+              "enum": [
+                "psi",
+                "l_inf",
+                "kl_div",
+                "null_rate"
+              ],
+              "type": "string"
+            },
+            "min_sample_size": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "policy_identifier": {
+              "type": "string"
+            },
+            "rolling_window_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "warn_threshold": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "policy_identifier",
+            "feature_pattern",
+            "metric",
+            "warn_threshold",
+            "fail_threshold"
+          ],
+          "type": "object"
+        },
+        "l_inf": {
+          "properties": {
+            "baseline_mode": {
+              "enum": [
+                "fixed_training",
+                "rolling",
+                "both"
+              ],
+              "type": "string"
+            },
+            "fail_threshold": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "feature_pattern": {
+              "type": "string"
+            },
+            "hash_rule": {
+              "enum": [
+                "require_equal",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            "metric": {
+              "enum": [
+                "psi",
+                "l_inf",
+                "kl_div",
+                "null_rate"
+              ],
+              "type": "string"
+            },
+            "min_sample_size": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "policy_identifier": {
+              "type": "string"
+            },
+            "rolling_window_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "warn_threshold": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "policy_identifier",
+            "feature_pattern",
+            "metric",
+            "warn_threshold",
+            "fail_threshold"
+          ],
+          "type": "object"
+        },
+        "null_rate": {
+          "properties": {
+            "baseline_mode": {
+              "enum": [
+                "fixed_training",
+                "rolling",
+                "both"
+              ],
+              "type": "string"
+            },
+            "fail_threshold": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "feature_pattern": {
+              "type": "string"
+            },
+            "hash_rule": {
+              "enum": [
+                "require_equal",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            "metric": {
+              "enum": [
+                "psi",
+                "l_inf",
+                "kl_div",
+                "null_rate"
+              ],
+              "type": "string"
+            },
+            "min_sample_size": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "policy_identifier": {
+              "type": "string"
+            },
+            "rolling_window_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "warn_threshold": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "policy_identifier",
+            "feature_pattern",
+            "metric",
+            "warn_threshold",
+            "fail_threshold"
+          ],
+          "type": "object"
+        },
+        "psi": {
+          "properties": {
+            "baseline_mode": {
+              "enum": [
+                "fixed_training",
+                "rolling",
+                "both"
+              ],
+              "type": "string"
+            },
+            "fail_threshold": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "feature_pattern": {
+              "type": "string"
+            },
+            "hash_rule": {
+              "enum": [
+                "require_equal",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            "metric": {
+              "enum": [
+                "psi",
+                "l_inf",
+                "kl_div",
+                "null_rate"
+              ],
+              "type": "string"
+            },
+            "min_sample_size": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "policy_identifier": {
+              "type": "string"
+            },
+            "rolling_window_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "warn_threshold": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "policy_identifier",
+            "feature_pattern",
+            "metric",
+            "warn_threshold",
+            "fail_threshold"
+          ],
+          "type": "object"
+        },
+        "unmatched_feature_level": {
+          "enum": [
+            "ignore",
+            "warn",
+            "fail"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "maximum_waiver_days": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "policies": {
+      "items": {
+        "properties": {
+          "baseline_mode": {
+            "enum": [
+              "fixed_training",
+              "rolling",
+              "both"
+            ],
+            "type": "string"
+          },
+          "fail_threshold": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "feature_pattern": {
+            "type": "string"
+          },
+          "hash_rule": {
+            "enum": [
+              "require_equal",
+              "ignore"
+            ],
+            "type": "string"
+          },
+          "metric": {
+            "enum": [
+              "psi",
+              "l_inf",
+              "kl_div",
+              "null_rate"
+            ],
+            "type": "string"
+          },
+          "min_sample_size": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "policy_identifier": {
+            "type": "string"
+          },
+          "rolling_window_count": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "warn_threshold": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "policy_identifier",
+          "feature_pattern",
+          "metric",
+          "warn_threshold",
+          "fail_threshold"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "policy_file"
+    },
+    "schema_version": {
+      "const": "1"
+    },
+    "waivers": {
+      "items": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "feature_identifier": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "owner": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "waiver_identifier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "waiver_identifier",
+          "feature_identifier",
+          "metric",
+          "owner",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_name",
+    "schema_version"
+  ],
+  "title": "policy_file",
+  "type": "object"
+}

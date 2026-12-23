@@ -1,0 +1,392 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/guard_report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "alerts": {
+      "items": {
+        "properties": {
+          "alert_identifier": {
+            "type": "string"
+          },
+          "blast_radius": {
+            "items": {
+              "properties": {
+                "criticality": {
+                  "type": "string"
+                },
+                "hop_distance": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "model_identifier": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model_identifier",
+                "hop_distance"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "deduplication_key": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "fail_threshold": {
+            "type": "number"
+          },
+          "feature_identifier": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "node_pair": {
+            "properties": {
+              "baseline_node_identifier": {
+                "type": "string"
+              },
+              "candidate_node_identifier": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "baseline_node_identifier",
+              "candidate_node_identifier"
+            ],
+            "type": "object"
+          },
+          "observed_value": {
+            "type": "number"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "reason_code": {
+            "enum": [
+              "threshold_breach",
+              "transform_hash_mismatch",
+              "insufficient_data",
+              "seasonal_shift_suspected",
+              "waived_breach",
+              "waiver_expired"
+            ],
+            "type": "string"
+          },
+          "recommended_action": {
+            "enum": [
+              "halt_promotion",
+              "page_owner",
+              "review_before_promotion",
+              "collect_more_samples",
+              "compare_rolling_baseline",
+              "renew_or_remove_waiver",
+              "no_action"
+            ],
+            "type": "string"
+          },
+          "related_feature_identifiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sample_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warn",
+              "critical"
+            ],
+            "type": "string"
+          },
+          "warn_threshold": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "alert_identifier",
+          "deduplication_key",
+          "node_pair",
+          "severity",
+          "reason_code",
+          "metric",
+          "observed_value",
+          "warn_threshold",
+          "fail_threshold",
+          "sample_count",
+          "explanation",
+          "blast_radius",
+          "recommended_action"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "baseline_digest": {
+      "type": "string"
+    },
+    "candidate_digest": {
+      "type": "string"
+    },
+    "delivery_results": {
+      "items": {
+        "properties": {
+          "alert_identifier": {
+            "type": "string"
+          },
+          "attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "route_identifier": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "sent",
+              "failed",
+              "skipped_duplicate",
+              "dry_run"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "alert_identifier",
+          "route_identifier",
+          "channel",
+          "status",
+          "attempts",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "findings": {
+      "items": {
+        "properties": {
+          "baseline_sample_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "baseline_stage": {
+            "oneOf": [
+              {
+                "enum": [
+                  "train",
+                  "eval",
+                  "shadow",
+                  "prod"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate_sample_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "candidate_stage": {
+            "oneOf": [
+              {
+                "enum": [
+                  "train",
+                  "eval",
+                  "shadow",
+                  "prod"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "fail_threshold": {
+            "type": "number"
+          },
+          "feature_identifier": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "ok",
+              "warn",
+              "fail",
+              "insufficient_data",
+              "waived",
+              "hash_mismatch"
+            ],
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "node_health_score": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "observed_value": {
+            "type": "number"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "waiver_expired": {
+            "type": "boolean"
+          },
+          "waiver_identifier": {
+            "type": "string"
+          },
+          "warn_threshold": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature_identifier",
+          "metric",
+          "observed_value",
+          "warn_threshold",
+          "fail_threshold",
+          "baseline_sample_count",
+          "candidate_sample_count",
+          "explanation",
+          "level"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "graph_health_score": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "minimum_node_health_score": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "policy_digest": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string"
+    },
+    "report_identifier": {
+      "type": "string"
+    },
+    "report_kind": {
+      "enum": [
+        "pre_promotion",
+        "shadow_diff",
+        "runtime_evaluation",
+        "simulation"
+      ],
+      "type": "string"
+    },
+    "schema_name": {
+      "const": "guard_report"
+    },
+    "schema_version": {
+      "const": "1"
+    },
+    "shadow_disagreement": {
+      "items": {
+        "properties": {
+          "disagreement_share": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "feature_identifier": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "pair_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature_identifier",
+          "pair_count",
+          "disagreement_share"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "warn",
+        "fail"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_name",
+    "schema_version",
+    "report_identifier",
+    "report_kind",
+    "verdict",
+    "exit_code",
+    "findings",
+    "alerts",
+    "policy_digest",
+    "baseline_digest",
+    "candidate_digest",
+    "report_digest"
+  ],
+  "title": "guard_report",
+  "type": "object"
+}

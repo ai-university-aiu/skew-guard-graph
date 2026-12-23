@@ -1,0 +1,27 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/guard_edge.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "relation": {
+      "enum": [
+        "feeds_feature",
+        "consumed_by_model",
+        "promotes_to_stage"
+      ],
+      "type": "string"
+    },
+    "source_node_identifier": {
+      "type": "string"
+    },
+    "target_node_identifier": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_node_identifier",
+    "target_node_identifier",
+    "relation"
+  ],
+  "title": "guard_edge",
+  "type": "object"
+}
