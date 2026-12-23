@@ -32,5 +32,6 @@ microsoft_azure = ["cloud_common", "object_store/azure"]
 
 [dev-dependencies]
 proptest = "1"
+base64 = "0.22"
 async-trait = "0.1"
 futures = { version = "0.3", features = ["executor"] }

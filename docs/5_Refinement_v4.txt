@@ -1,0 +1,318 @@
+5_Refinement_v4.txt
+Repository: skew-guard-graph - Version 4 - 2026-12-23
+
+REFINEMENT OF SKEW GUARD GRAPH
+
+This document records how the design was tested and refined while version 0.1.0 was built and while the optional cloud storage adapters were added to it, and while those adapters were then run against free open source emulators, and it reports what was really run.
+
+It replaces the plan of version one with results, and it keeps the same headings so the two can be compared.
+
+Terms are defined where they first appear.
+
+THE TEST-DRIVEN APPROACH AS IT WAS ACTUALLY FOLLOWED
+
+Test-Driven Development (TDD) is the practice of writing an automated test, then just enough code to pass it, then cleaning up.
+
+The Chicago School checks the resulting answer with real collaborating parts, and the London School tests a unit in isolation with hand-written fakes, where a fake is a stand-in for a part that cannot safely run in a test.
+
+Both schools were used, with Chicago for core calculation and London for the boundaries to storage, secrets, the network, and the clock.
+
+Honest note: the conformance expectation files were recorded from the program after the author inspected them, so they guard against change and do not by themselves prove the first answer was right.
+
+To reduce that risk, the metric values were checked a second time with independent Python arithmetic, and the hand-computed case of [10,10] against [20,0] gave psi 1.768367650811575, kl 0.5806312464403061, and l_inf 0.5, which the Rust tests assert.
+
+RESULTS OF THE FULL TEST RUN
+
+The command cargo test was run in full, with no part skipped, and every test passed.
+
+• With the default build, 55 tests passed and 0 failed: 50 in 9 test files, plus 5 location parsing tests inside the library itself.
+
+• With all three cloud features turned on, 78 tests passed and 0 failed, because 6 more tests in a tenth test file, 1 Google address test, and 16 emulator tests only exist when a cloud feature is on, and the 16 emulator tests skip unless EMULATOR_TESTS is set to 1.
+
+• The remaining counts in this section describe the first build and are kept so the two builds can be compared.
+
+• Chicago style: 10 sketch and metric tests, 9 policy, waiver, gate, and health tests, 7 graph, blast radius, importer, shadow, simulation, digest, and time tests, 2 conformance replay tests, 5 command-line exit code tests, and 3 open-format tests.
+
+• London style: 8 tests using hand-written fakes for storage, secrets, the notifier, and the clock, plus 1 integration test that delivers to a real local receiver over the loopback address.
+
+• Property style: 5 property tests written with proptest, which generates many random inputs for each rule.
+
+• The conformance replay test re-runs 29 fixtures through the real program code in process and compares every output byte for byte, and it also runs twice to prove the digest is the same.
+
+• cargo clippy over all targets reports 0 warnings after fixes, and cargo build --release succeeds.
+
+• The English Readable Code checker reports 0 violations on every Rust file, no function is longer than 50 lines, and no file is longer than 500 lines.
+
+CHICAGO STYLE TESTS WHAT WAS BUILT
+
+• sketch and metric: smoothing, re-binning to new edges, mass outside the range going to the end bins, merge order independence, rejection of not-a-number and unsorted edges, categorical other_labels, zero baseline bins, empty and identical inputs.
+
+• policy and waiver: exact, prefix, and suffix matching, ambiguity, structural validation, and a waiver that expires at the exact current time counting as expired.
+
+• sample_guard and gate: either side thin gives insufficient_data and never a breach, and a value equal to a threshold counts as a breach.
+
+• gate findings: hash mismatch, one-sided features, and thin data in a whole findings list.
+
+• graph and blast_radius: cycle, duplicate, and dangling link refusal, and a diamond where each model appears once at its nearest distance.
+
+• shadow_diff and simulation: pair counts, disagreement share, exact edge movement for shift and scale, and refusal of a mistyped drift key.
+
+• output_format: the digest ignores identifiers and the tool version, keys are sorted, and SHA-256 of abc matches the published test vector.
+
+• importer: the CSV, Prometheus, and TensorFlow Data Validation samples give the same edges, counts, and totals as the native file.
+
+• not tested as separate unit tests: the DOT, SARIF, and Prometheus text renderers are covered through the conformance fixtures and the open-format tests only.
+
+LONDON STYLE TESTS WHAT WAS BUILT
+
+• dispatch: three attempts with pauses of 1000 and then 2000 milliseconds, success on the second attempt, a cooldown skip, a dry run that touches nothing, refusal of plain http to a non-loopback host, and the secret value never appearing in results.
+
+• history_store: appends in order, window lookup, last windows with an exclusion, and the alert memory used for cooldowns.
+
+• command_line: arguments reach the named storage locations, the report is written once, and the gate exit code is applied.
+
+• core purity: a test scans the core modules and fails the build if one mentions an adapter, a vendor name, the file system, the environment, the network, or the system clock.
+
+• not tested: a slow webhook that must time out, and a mock of the interval timer, because no timer loop was built.
+
+PROPERTY TESTS
+
+• psi and kl_div are never negative and are zero for identical inputs.
+
+• psi is symmetric on identical edges.
+
+• l_inf and null_rate stay between zero and one.
+
+• merging histograms in any order gives the same counts.
+
+• adding an unrelated feature never changes another feature's blast radius.
+
+THE CONFORMANCE TEST SUITE AS BUILT
+
+The suite lives in the conformance folder, and each fixture has a case file with its arguments, its expected exit code, its inputs, and the recorded expected output and error text.
+
+• All 29 planned fixture names exist, and the importer set fixture runs its CSV case through the command line while the Prometheus and TensorFlow samples are checked by the importer test.
+
+• The suite passes in full on the open source local path only.
+
+• The fixture named for a quarter of a standard deviation shift was kept, but a measured result changed the plan, as described in the next section.
+
+WHAT THE BUILD CHANGED IN THE PLAN
+
+• A shift of plus 0.25 standard deviations gives psi 0.0638 and the verdict pass, because psi grows roughly with the square of the shift, so with a warn limit of 0.1 and a fail limit of 0.25 a quarter shift is below both limits.
+
+• A shift of plus 1.0 gives psi 0.9592 and the verdict fail, so the drill demonstration now uses plus 1.0 when it expects a fail.
+
+• The graph cycle check first compared every link with every node and took 4.35 seconds on 10000 nodes and 50000 links, and a linked list of outgoing links made it 0.32 seconds, so the measured fix was kept.
+
+• The Pseudocode of version one was not re-versioned because the algorithms are unchanged in meaning, and the following additions are small and recorded here instead.
+
+DESIGN DECISIONS MADE DURING THE BUILD FOR THE OWNER TO REVIEW
+
+• Exit codes: secret_missing, location_unreadable, and location_unwritable give exit code 3, dispatch_failed gives 4, internal_fault gives 5, and every other error gives 2.
+
+• The transform hash rule applies if any matched metric policy for the feature has require_equal, and the default is require_equal.
+
+• A feature with no matching policy gets a policy_missing finding at the level named by unmatched_feature_level, which defaults to warn, and ignore gives no finding.
+
+• A feature on one side only gets a feature_presence finding, which is fail when missing in the candidate and warn when new in the candidate.
+
+• Only the first insufficient_data finding is kept for each feature, and a finding at the ok level carries the reason none.
+
+• A waiver longer than maximum_waiver_days is treated as expired at the gate, and validate_policy reports it as waiver_invalid, while a waiver with no owner or no expiry is an error at the gate with exit code 2.
+
+• Blast radius follows feeds_feature links and consumed_by_model links, and hop_distance equals the feeding hops plus one, with each model once, sorted by hop and then by name.
+
+• The simulate command exits 0 unless the expected verdict is given and differs, and then it exits 1.
+
+• The report digest leaves out the report identifier, alert identifier, tool version, creation time, platform label, the digest itself, and the delivery results, and the output contains no timestamps unless the caller supplies a time.
+
+• The text, Prometheus, and DOT output formats exist in addition to JSON and SARIF.
+
+• The webhook delivery requires https except for loopback addresses, tries three times with the pauses above, and never echoes the address in an error.
+
+• The PagerDuty route uses its routing key as the secret with the fixed address of its public events endpoint, and the github_checks channel has no token support.
+
+• Input files are checked by a schema name and version header plus typed parsing, and full JSON Schema validation is not run inside the program, although the published schemas are checked by a test when Python with the jsonschema package is installed.
+
+EDGE CASES AND THEIR STATE
+
+• Done and tested: empty and one-bin histograms, zero baseline bins, not-a-number rejection, different edges, a range wholly outside, a feature on one side only, a categorical label missing on one side, a threshold equal to the value, a waiver expiring at the exact current time, and a feature that no model reads.
+
+• Done and tested through the history test: a window is recorded once, and a repeated evaluation adds no second line.
+
+• Not tested: a webhook that answers slowly, and a rolling baseline with fewer windows than the window count in rolling-only mode.
+
+MEASURED PERFORMANCE
+
+All figures come from one machine, a Linux x86_64 laptop with a 12th Generation Intel Core i7-12700H and Rust 1.96.0, from the release build, and each was run once.
+
+• check on 1000 features with 100 bins and all four metrics took 0.12 seconds and 27.8 megabytes of memory.
+
+• check on 10000 features took 1.13 seconds and 218.7 megabytes.
+
+• build_graph on 10000 nodes and 50000 links took 0.32 seconds, and blast_radius on that graph took 0.11 seconds.
+
+• These are single runs and not a benchmark study, and the targets of the Specification were not formally compared.
+
+THE CLOUD STORAGE ADAPTERS ADDED AFTER THE FIRST BUILD
+
+This section records the decisions and the tests of the change that makes gs, s3, and abfss locations work behind optional cargo features, where a cargo feature is a named switch that adds optional code and optional libraries only when it is turned on.
+
+Honest summary first: the adapters are BUILT, their translation was tested only against simulated stores that live in memory, and no test was run against any real cloud, because no cloud account, credential, or network call was used.
+
+Decision, crate or web calls: the adapters use the open source object_store crate (Apache-2.0 licence), which already knows how to find credentials, sign requests, and retry for all three platforms, instead of hand-written signed web calls.
+
+◦ The reason is that signing code written by hand for three vendors is a likely place for a security mistake, and a widely used library has been exercised far more than new code would be.
+
+◦ The cost is a large tree of supporting libraries (an HTTP client, a TLS library, and an asynchronous runtime), and that cost is paid only when a cloud feature is turned on, because every one of those libraries is declared optional.
+
+◦ The asynchronous calls are driven one at a time through a small single-thread runtime built inside the adapter, so the rest of the program stays synchronous and deterministic.
+
+Decision, where vendor code lives: the core never names a vendor library.
+
+◦ One file per platform holds the only vendor builder: platform_google_cloud, platform_amazon_web_services, and platform_microsoft_azure.
+
+◦ Each builder calls the vendor library from_env function, which means the platform standard credential search (environment variables, credential files, or a service identity attached to the machine), so the core never sees a credential.
+
+◦ A shared file, cloud_storage, translates the four storage abilities into object store calls and is the same for all three platforms.
+
+◦ A router file, platform_storage, sends plain paths to the local adapter and each cloud scheme to the cloud adapter only when that platform was built, and otherwise answers NOT BUILT with exit code 3, exactly as before.
+
+◦ The test that guards the core now checks the dependencies section of the manifest and requires the cloud libraries to be optional, and it also forbids the core modules from naming the new adapter files.
+
+Decision, feature names: the features are google_cloud, amazon_web_services, and microsoft_azure, as the Owner instructed, and a hidden shared feature called cloud_common switches on the common libraries.
+
+◦ The Architecture document named them with a platform prefix, so the Owner may want to bring the two into agreement.
+
+Decision, location forms: gs://bucket/path, s3://bucket/path, and abfss://container@account.dfs.core.windows.net/path are accepted.
+
+◦ The short form abfss://container/path is refused, because the Specification is silent on it and guessing the account would break the rule of never guessing.
+
+◦ Dotted segments, including percent-encoded ones, empty segments, backslashes, and control characters are refused, and trailing slashes are dropped, so a path can never climb out of its prefix.
+
+◦ A bad location is refused inside the adapter before any request is made, which a test proves by checking that the fake service saw no request.
+
+Decision, the four abilities.
+
+◦ Read first asks for the header of the object and refuses it above 256 mebibytes before the body is requested, and a test proves that only the header request was made for an oversized object.
+
+◦ Write is a single put request, which the platforms apply as all or nothing, and multipart uploads are never used, so a very large single object could be refused by a platform even though reports are small.
+
+◦ List returns the objects directly under a prefix, one level only, as full locations, sorted, matching how the local folder listing behaves.
+
+◦ Exists returns false for any failure, including denied access, because the trait answers only yes or no.
+
+◦ Errors are mapped by category only (not found, denied or credentials missing, or request failed), they name the location, and the library text is never copied, so a secret cannot leak through an error message.
+
+Decision, Azure: abfss names the Azure Data Lake Storage Generation Two host, and the adapter uses the host name only to read the account name, while the object store Azure client talks to the standard blob endpoint of that account.
+
+◦ This is expected to work for accounts with a hierarchical namespace, but that was not tested and should be treated as unproven.
+
+Decision, version number: the version stays 0.1.0, because the tool stamps its version into every report and the recorded conformance outputs contain it, so a bump would change conformance output bytes.
+
+What the new tests found and what was fixed in the same change.
+
+◦ The guard test scanned the whole manifest for the word azure, which would have rejected the feature name microsoft_azure, so it was rewritten to look at dependencies only.
+
+◦ The command line exit code test wrote to an s3 location, which with the adapter built would have tried a real network call, so it now uses a malformed location when the adapter is built and still checks the NOT BUILT answer when it is not.
+
+◦ The NOT BUILT message said in version 0.1.0 and now says in this build and names the cargo features that fix it.
+
+New tests, with the school each belongs to.
+
+◦ Chicago style: 5 location parsing tests (good forms, local forms, trailing slashes and empty paths, 15 bad forms including traversal, and rendering back to text), plus a simulated four location forms test that runs three conformance fixtures through gs, s3, and abfss locations held in memory and compares exit codes and output with the local run and with the recorded expected output, and a write, list, and exists test through all three forms with sorted listings.
+
+◦ London style: a hand-written fake store that records every request, used to check the exact paths requested for read, write, list, and exists, and to simulate missing, denied, and oversized objects and a failing credential search.
+
+◦ Error mapping: missing, denied, bad location, oversized object, and missing credentials each give exit code 3 and name the location, and a fake secret planted in the fake service error never appears in the reported error.
+
+THE FREE OPEN SOURCE EMULATOR TESTS
+
+An emulator is a free program that imitates a cloud storage service on one computer, so code can be run against something that speaks the same web requests without any cloud account.
+
+Three emulators were used, all listening on the loopback address of this one machine, and no real cloud was contacted: moto version 5.2.7 for Amazon Simple Storage Service (licence Apache-2.0, read from its LICENSE file), fake-gcs-server version 1.56.1 for Google Cloud Storage (a BSD licence with two conditions, read from its LICENSE file), and Azurite version 3.38.0 for Azure Blob Storage (licence MIT, read from its LICENSE file).
+
+A new test file, tests/emulator_storage.rs, runs the real platform adapters through the same router the command line uses, and it skips with a printed note unless the environment variable EMULATOR_TESTS is set to 1, so a plain cargo test stays hermetic.
+
+How each adapter was pointed at its emulator.
+
+• Amazon: no code change was needed, because the adapter already reads the standard AWS_ENDPOINT_URL_S3, AWS_ALLOW_HTTP, AWS_REGION and key variables through the object_store builder, and the tests set them to moto with dummy keys and path style addressing.
+
+• Azure: no code change was needed, because the object_store builder switches to the public development account and key when AZURE_STORAGE_USE_EMULATOR is true, and it reads AZURITE_BLOB_STORAGE_URL for a different address, so the test locations use the account devstoreaccount1.
+
+• Google: this was a real gap, because the adapter had no way to be pointed at a local service, so it now reads the standard variable STORAGE_EMULATOR_HOST, accepts host and port or a full address, uses an empty bearer value and allows plain http only when that variable is present, and never reads or logs any secret.
+
+• The tests first remove every AWS, GOOGLE, AZURE, and AZURITE variable from the test process, so a real credential on the machine can never be picked up.
+
+What the emulator tests cover, per platform, each in its own uniquely named bucket or container that starts with skew-guard-graph and is deleted when the test ends.
+
+• Write then read back byte for byte (all 256 byte values, an empty object, and a 5 mebibyte object), exists true and false.
+
+• A sorted one level listing under a prefix with and without a trailing slash, and an empty prefix.
+
+• A missing object and a missing bucket each give exit code 3 naming the location.
+
+• An oversized object is refused after one header request and its body is never requested; to avoid uploading more than 256 mebibytes to a shared emulator, a hand-written wrapper around the real emulator client reports an inflated size in the header answer, so the real adapter code and the real client are used and only the size is simulated.
+
+• The check command on fixture_four_platform_digest, fixture_psi_warn, and fixture_kl_div_fail, run on emulator locations, gives the same exit code, output, and error text as the same files read locally, comparing modulo only the location text.
+
+What the emulator tests found.
+
+• Google: the adapter could not be pointed at an emulator, which is fixed as described above.
+
+• Google: fake-gcs-server 1.56.1 answers the XML put request that the object_store library sends with 400 invalid uploadType, while its read, header, and listing requests work. This is a limit of the emulator and not of the adapter, because the real service accepts that request, so it was not worked around in the product code. The Google tests therefore place their objects through the emulator JSON upload interface, and one test records that the adapter's own write is refused with exit code 3, and it is written to fail if a future emulator accepts the write so that this document is then updated.
+
+• Amazon and Azure: no defect was found in either adapter.
+
+• Test helper defects, fixed while writing: moto answers 403 to delete requests with no authorization header, so the cleanup sends a dummy one, and Azurite needs a signed request to create or delete a container, which the test signs with the published development key using the sha2 library already in the project and the base64 library as a new test only dependency.
+
+• Cleanup was checked: after the final run the three emulators held no bucket or container created by these tests.
+
+Test counts for this change.
+
+• cargo test with default features: 55 passed, 0 failed, unchanged.
+
+• cargo test with all features and no environment variable: 78 passed, 0 failed, of which the 16 emulator tests printed a skip note and the other 62 ran.
+
+• EMULATOR_TESTS=1 cargo test with all features: 78 passed, 0 failed, with 6 Google tests, 5 Amazon tests, and 5 Azure tests really talking to their emulators.
+
+• The added 17 tests are the 16 emulator tests and 1 unit test of the Google emulator address helper.
+
+• Each feature alone with EMULATOR_TESTS=1 also passed against its emulator.
+
+KNOWN RISKS THAT REMAIN
+
+• The cloud adapters are built and were tested against simulated in-memory stores and against three free emulators, so the portability promise is still untested on every real cloud, and an emulator can differ from the real service.
+
+• The real credential search, signing, endpoints, permissions, and network behavior of the three platforms were never exercised, and the real cloud tests are NOT RUN.
+
+• The Azure hierarchical namespace behavior, large single object writes, and eventual consistency effects on listings are unproven.
+
+• The cloud libraries add many supporting libraries when a cloud feature is on, and no software bill of materials or security review of them exists.
+
+• The expected outputs are recorded from the program, so a shared mistake in understanding a rule would be repeated in both.
+
+• Input files up to 256 mebibytes are read whole into memory.
+
+• Local file paths are not restricted to a folder, so a caller who controls the arguments can read any file the user can read.
+
+GATE CHECKLIST FOR VERSION 0.1.0
+
+• Done: core library, command-line program, JSON output, 15 published JSON Schemas, local file storage, conformance suite, and tests in both schools.
+
+• Done: optional cloud storage adapters for gs, s3, and abfss behind cargo features, tested against simulated stores and against the three free emulators, with every real cloud NOT RUN.
+
+• Done: release build, clippy clean, English Readable Code checker clean.
+
+• Not done: real cloud tests, cloud secret stores beyond environment and file, the serve command, thin libraries for other languages, four-platform testing, and the security review.
+
+REFINEMENT CHANGE LOG
+
+• 2026-12-23: version one, the plan.
+
+• 2026-12-23: version two, the plan replaced by the measured results of the first build.
+
+• 2026-12-23: version three, adding the optional cloud storage adapters, their decisions, their simulated tests, and the risks that remain.
+
+• 2026-12-23: version four, adding the emulator tests, the Google emulator host setting, the finding about the Google emulator write limit, and the updated risks.
