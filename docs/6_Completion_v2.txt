@@ -1,0 +1,126 @@
+6_Completion_v2.txt
+Repository: skew-guard-graph - Version 2 - 2026-12-23
+
+COMPLETION OF SKEW GUARD GRAPH
+
+This document records the honest status of the tool on 2026-12-23 after the first build, and it reports only what was run.
+
+STATUS IN ONE PARAGRAPH
+
+Version 0.1.0 exists as working Rust code with a library and a command-line program that passes all 50 of its own tests and a 29-fixture conformance suite on the open source local path, while every cloud adapter, the REST service, the thin libraries for other languages, and all four-platform testing are NOT BUILT.
+
+WHAT WAS BUILT
+
+• One Rust crate named skew_guard_graph with a library and a binary, about 5600 lines in 38 modules and 9 test files, using only permissive licensed crates: serde, serde_json, sha2, clap, and ureq, with proptest for tests.
+
+• Ten of the eleven commands work: build_graph, check, shadow_diff, evaluate, blast_radius, simulate, dispatch, validate_policy, render, and schema.
+
+• The metrics psi, l_inf, kl_div, and null_rate, the transform hash rule, waivers, the low-volume rule, the rolling baseline in fixed_training, rolling, and both modes, the health score, alerts, blast radius, and root cause grouping.
+
+• Output in JSON, SARIF, DOT, Prometheus text, and plain text, with a report digest that is the same on every run.
+
+• 15 JSON Schemas in the schemas folder, also embedded in the program and printed by the schema command.
+
+• Local file storage with atomic writes, environment and file secret references, a webhook notifier for the slack, webhook, and pagerduty channels, and JSON Lines history files.
+
+• Importers for the native sketch file, a CSV table, Prometheus histogram text, and the TensorFlow Data Validation JSON form.
+
+• The core modules contain no vendor software, and a test enforces this.
+
+WHAT WAS RUN AND WHAT IT SHOWED
+
+• cargo test: 50 passed, 0 failed, in 9 test files, which is a full run and not a partial one.
+
+• cargo build --release: succeeded, and the release program was run on the conformance fixtures with the results listed in the Demonstration.
+
+• cargo clippy over all targets: 0 warnings.
+
+• English Readable Code checker: 0 violations on every Rust file, with no function over 50 lines and no file over 500 lines.
+
+• Published schemas checked against recorded outputs with Python jsonschema: 0 invalid, and the one deliberately invalid policy fixture was excluded by name.
+
+• DOT output parsed by the Graphviz dot program with success.
+
+• SARIF output checked only for its required structure by a test, and it was not checked against the official SARIF schema.
+
+• The same four-platform fixture gave the same digest twice on this one machine, which proves repeatability only here.
+
+WHAT IS NOT BUILT
+
+• Google Cloud Platform, Amazon Web Services, and Microsoft Azure storage adapters, so locations that start with gs, s3, or abfss are refused with a message that says NOT BUILT, and exit code 3.
+
+• Secret store adapters for any cloud, so only environment and file references work.
+
+• The serve command and the REST interface, which return NOT BUILT with exit code 3.
+
+• Thin libraries for Python, Java, JavaScript or TypeScript, Go, and C Sharp.
+
+• The WhyLogs and Evidently importers, and the observability log importers.
+
+• Warehouse history stores, and the interval timer loop for runtime checks.
+
+• Full JSON Schema validation of inputs inside the program, which does typed parsing and a header check instead.
+
+• Restriction of local paths to one folder.
+
+• A security review, a software bill of materials, a scientific paper, and any release, tag, or published crate.
+
+COMPATIBILITY MATRIX STATUS
+
+• Open source local path: tested on one machine, Linux x86_64, with the full suite passing.
+
+• Google Cloud Platform: not tested, because no adapter exists.
+
+• Amazon Web Services: not tested, because no adapter exists.
+
+• Microsoft Azure: not tested, because no adapter exists.
+
+• Under The Portability Commandment a platform is supported only after its tests pass, so only the open source local path is claimed, and only on Linux.
+
+• macOS and Windows were not tested.
+
+DEFINITION OF DONE FOR VERSION 0.1.0 CHECKED ITEM BY ITEM
+
+• All eleven commands exist and obey the exit codes: not met, because serve is NOT BUILT.
+
+• Every Must have requirement is implemented with a passing test: met by the author's own reading, and not independently reviewed.
+
+• The conformance suite passes in full on the open source local path: met.
+
+• The suite on a platform of each of three clouds: not met.
+
+• Identical digest on every supported platform: met trivially for the one supported platform.
+
+• Every JSON Schema is published and every SARIF and DOT output is valid: schemas and DOT met, SARIF checked by structure only.
+
+• The Python library and others: not met.
+
+• Every Rust line follows English Readable Code: met by the checker.
+
+• README, documents current: met in this change.
+
+• Security review and software bill of materials: not met.
+
+DECISIONS THE OWNER SHOULD REVIEW
+
+• The exit code mapping, the transform hash rule, the policy_missing and feature_presence findings, and the treatment of over-long waivers, all listed in the Refinement.
+
+• The plus 0.25 shift example gives pass and not fail, so the example thresholds or the drill example should be reviewed.
+
+• The conformance expectations were recorded from the program and not written first by hand.
+
+• Local file paths are unrestricted.
+
+RELEASE AND DEPLOYMENT PLAN
+
+This plan is still a plan only, and nothing in it has been done.
+
+• No release, tag, container image, or published crate exists.
+
+• Version 1.0.0 is released only when the interface is stable, as the ratified decisions state.
+
+COMPLETION CHANGE LOG
+
+• 2026-12-23: version one, recording that only the seven documents existed.
+
+• 2026-12-23: version two, recording the first build and its measured results.

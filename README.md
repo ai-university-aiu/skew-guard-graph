@@ -5,8 +5,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=for-the-badge" alt="license Apache--2.0">
   <img src="https://img.shields.io/badge/language-Rust-orange?style=for-the-badge" alt="language Rust">
-  <img src="https://img.shields.io/badge/status-documentation%20stage-yellow?style=for-the-badge" alt="status documentation%20stage">
-  <img src="https://img.shields.io/badge/version-0.1.0%20planned-lightgrey?style=for-the-badge" alt="version 0.1.0%20planned">
+  <img src="https://img.shields.io/badge/status-0.1.0%20built%20(local%20only)-green?style=for-the-badge" alt="status 0.1.0 built, local only">
+  <img src="https://img.shields.io/badge/version-0.1.0-blue?style=for-the-badge" alt="version 0.1.0">
 </p>
 
 <p align="center"><strong>Scores the health of every feature on a graph and stops a release, or calls the owner, when statistics or transform hashes drift past a written policy.</strong></p>
@@ -17,15 +17,42 @@
 
 > Skew Guard Graph watches the feature pipelines that feed machine learning models, scores the health of every feature on a graph, and stops a release or calls the owner when a feature's statistics or transform hash drift past a written policy.
 
-## Status: documentation first
+## Status: version 0.1.0 built, open source local path only
 
-This repository is at the **documentation stage**.
+Version 0.1.0 is working, tested Rust code: a library and a command-line program.
 
-All seven documents of the DSPARCD method (Definition, Specification, Pseudocode, Architecture, Refinement, Completion, Demonstration) are written at version one.
+**Tested:** `cargo test` ran 50 tests in 9 files with 0 failures, including a 29-fixture conformance suite, hand-written-fake boundary tests, and property tests. `cargo build --release` and `cargo clippy` are clean. Everything was tested on one machine, Linux x86_64.
 
-**No code has been written yet, no tests have been run, and nothing has been measured.** The Completion document says so plainly.
+**NOT BUILT:**
 
-The first release is planned as version 0.1.0, built in Rust.
+- Google Cloud Platform, Amazon Web Services, and Microsoft Azure adapters (`gs://`, `s3://`, `abfss://` are refused with exit code 3). The compatibility matrix for every cloud is **untested**.
+- The `serve` command and the REST interface.
+- Thin libraries for Python, Java, JavaScript or TypeScript, Go, and C Sharp.
+- Secret stores other than `environment:NAME` and `file:PATH`, the WhyLogs and Evidently importers, warehouse history stores, and the interval timer.
+- A security review, a release, or a published crate.
+
+The threshold values in the fixtures are starting points, not validated findings. See the [Completion](docs/6_Completion_v2.txt) for the full honest status.
+
+## Build and use
+
+```
+cargo build --release
+cargo test
+
+B=target/release/skew_guard_graph
+C=conformance/fixture_psi_fail
+$B check --baseline $C/baseline.json --candidate $C/candidate.json \
+  --policy $C/policy.json --graph $C/graph.json --current-time 2026-12-23T00:00:00Z
+echo $?        # 0 pass, 1 gate failed, 2 input error, 3 storage error, 4 alert delivery failed, 5 internal fault
+
+$B check ... --output-format text      # also json (default), sarif, dot, prometheus
+$B blast_radius --graph $C/graph.json --feature income
+$B simulate --graph $C/graph.json --policy $C/policy.json --inject-drift feature=income,shift=+1.0 --expect-verdict fail
+$B validate_policy --policy $C/policy.json
+$B schema                               # lists the 15 published JSON schemas
+```
+
+Commands: `build_graph`, `check`, `shadow_diff`, `evaluate`, `blast_radius`, `simulate`, `dispatch`, `validate_policy`, `render`, `schema`, and `serve` (not built). Secrets are only ever references such as `environment:NAME`, and their values are never printed. A shift of plus 0.25 standard deviations gives psi 0.0638, which passes under the example limits, so the drill example uses plus 1.0.
 
 ## The documents
 
@@ -35,9 +62,9 @@ The first release is planned as version 0.1.0, built in Rust.
 | [Specification](docs/2_Specification_v1.txt) | the full product requirements |
 | [Pseudocode](docs/3_Pseudocode_v1.txt) | every algorithm, written in English Readable Code |
 | [Architecture](docs/4_Architecture_v1.txt) | the Rust design and the platform adapters |
-| [Refinement](docs/5_Refinement_v1.txt) | the test plan, risks, and gate checklist |
-| [Completion](docs/6_Completion_v1.txt) | the honest status report |
-| [Demonstration](docs/7_Demonstration_v1.txt) | the plan for showing the tool to the world |
+| [Refinement](docs/5_Refinement_v2.txt) | the tests as run, measured results, and decisions to review |
+| [Completion](docs/6_Completion_v2.txt) | the honest status report (what is built and what is NOT BUILT) |
+| [Demonstration](docs/7_Demonstration_v2.txt) | which demonstration scenarios were run and what they showed |
 
 ## How it is built
 
