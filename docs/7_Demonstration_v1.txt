@@ -1,0 +1,118 @@
+7_Demonstration_v1.txt
+Repository: skew-guard-graph - Version 1 - 2026-12-23
+
+DEMONSTRATION OF SKEW GUARD GRAPH
+
+This document is a plan for how the finished tool will be shown, and every scenario, input, output, and check in it is planned and not done.
+
+The demonstration answers the plain question everyone eventually asks, which is what the tool can do, in a way that a viewer can judge without reading code.
+
+The chosen shape is a Proof of Concept, meaning a small focused build that proves one doubted capability, here that one set of files gives the same halt-or-go verdict and the same report digest on a laptop and on three clouds.
+
+A skeptic must be able to run each scenario again and get the same result, because a demonstration that cannot be reproduced is a magic trick.
+
+THE STORY TOLD TO THE WORLD
+
+Teams that ship models usually learn about feature skew from an angry customer, and the plan is to show the tool learning about it first.
+
+The story is told in four short moments: a clean release passes, a quiet drift warns, a loud drift blocks the release and names the models it would hurt, and the same files give the same answer on every cloud.
+
+The viewer is meant to leave knowing that the tool is small, open, plain in its words, and honest about what it does not do.
+
+SAMPLE INPUTS USED IN EVERY SCENARIO
+
+• A baseline statistics file for a feature called income, shaped like a bell curve, with fifty thousand samples, as a native sketch file in JavaScript Object Notation (JSON), a plain-text format for structured data.
+
+• A candidate statistics file for the same feature, with the same shape, and a second candidate whose values are moved to the right by a quarter of a standard deviation.
+
+• A candidate with only fifty samples, to show the low-volume rule.
+
+• A policy file with a psi warn threshold of one tenth, a fail threshold of one quarter, and a minimum of one thousand samples, marked in its comments as a starting point and not a validated finding.
+
+• A graph file in which income feeds a derived feature called income_bucket, and three models read these features, one of them marked as high criticality.
+
+• The same files in a local folder, in a Google Cloud Storage bucket, in an Amazon Simple Storage Service bucket, and in an Azure storage container.
+
+SCENARIOS ON THE OPEN SOURCE LOCAL PLATFORM
+
+• Scenario scenario_clean_promotion (planned): run the check command on the baseline and the matching candidate, and expect the verdict pass, exit code zero, and a short report with every finding ok.
+
+• Scenario scenario_income_drift_blocks_release (planned): run check on the shifted candidate, and expect the verdict fail, exit code one, a critical alert that names income, its psi value, and its limit, and a blast radius that lists all three models.
+
+• Scenario scenario_low_volume_quiet (planned): run check on the fifty-sample candidate, and expect exit code zero with an insufficient_data warning and no statistical breach.
+
+• Scenario scenario_drill_with_simulate (planned): run simulate with a drift of plus one quarter on income and the flag expecting a fail verdict, and expect exit code zero because the prediction matched, with no alert sent and nothing written to history.
+
+• Scenario scenario_blast_radius_lookup (planned): run blast_radius on income, and expect the three models in order of distance, each once.
+
+• Scenario scenario_policy_mistake_caught (planned): run validate_policy on a policy with a waiver that has no owner, and expect exit code two and a message that names the waiver.
+
+• Scenario scenario_render_picture (planned): run render and expect a drawing in DOT, a text language for describing graphs, in which the income node is colored by health and the blast radius links are red, plus a file in the Static Analysis Results Interchange Format (SARIF), a standard for check results, that a code review tool can show.
+
+• Scenario scenario_local_webhook (planned): run dispatch against a small local receiver and expect the payloads for chat and paging channels, with the secret reference resolved from an environment variable and never printed.
+
+SCENARIO ON GOOGLE CLOUD PLATFORM
+
+• Scenario scenario_google_cloud_pipeline (planned): a Cloud Build step runs check against gs:// locations, reads the webhook address from Google Secret Manager, and records history in BigQuery.
+
+• The expected output in words is the same verdict, the same findings, and the same report digest as the local scenario, and a failed check turns the build red.
+
+SCENARIO ON AMAZON WEB SERVICES
+
+• Scenario scenario_amazon_web_services_pipeline (planned): an Amazon Web Services (AWS) CodeBuild step runs check against s3:// locations, reads secrets from AWS Secrets Manager, and records history in Amazon Redshift.
+
+• The expected output in words is again the same verdict, findings, and report digest.
+
+SCENARIO ON MICROSOFT AZURE
+
+• Scenario scenario_microsoft_azure_pipeline (planned): an Azure Pipelines step runs check against abfss:// locations, reads secrets from Azure Key Vault, and records history in Azure Synapse Analytics.
+
+• The expected output in words is once more the same verdict, findings, and report digest.
+
+THE SAME-ANSWER SCENARIO
+
+• Scenario scenario_same_answer_everywhere (planned): the four platform runs above are compared by report_digest, and the planned expectation is that all four digests are identical.
+
+• If any digest differs, the demonstration reports that fact openly and the difference becomes a defect to fix before any support claim is made.
+
+RUNTIME ALERTING SCENARIO
+
+• Scenario scenario_runtime_window_with_seasonal_shift (planned): evaluate a production window in both mode where the shift matches the rolling baseline, and expect a warn with the reason seasonal_shift_suspected and the recommended action compare_rolling_baseline, not a page.
+
+• Scenario scenario_runtime_sudden_drift_pages_owner (planned): evaluate a window that jumps against the rolling baseline, and expect a critical alert sent once to the owner's route, and a second evaluation inside the cooldown that sends nothing new.
+
+SHADOW DIFFING SCENARIO
+
+• Scenario scenario_shadow_pairs (planned): feed a small batch of mirrored request pairs through the shadow_diff command, with one feature whose candidate values are shifted, and expect a per-feature, per-modality report that flags only the shifted feature.
+
+SUCCESS CHECKS
+
+• Check against the detection measure of the Definition: every injected drift at or above a fail threshold gives a critical alert, and no clean fixture does.
+
+• Check against the same-answer measure: identical report digests on a local machine and on each of the three clouds.
+
+• Check against the speed and ease measure: a new viewer runs the first check in under ten minutes, and the timing is reported honestly, with the machine described.
+
+• Check of honesty: each scenario is run on a clean machine from the published instructions, and any step that needed an unwritten hint is recorded as a defect in the instructions.
+
+WHAT THE DEMONSTRATION WILL NOT PROVE
+
+• It will not prove that the example thresholds are right for any real team, because they are starting points.
+
+• It will not show live traffic mirroring, because the tool does not mirror traffic.
+
+• It will not show the Parquet importer or the warehouse history stores unless they exist by then.
+
+• It will not claim support for any platform that did not pass the whole conformance suite.
+
+HOW THE RESULT WILL BE RECORDED
+
+• A demonstration record file will list, for each scenario, the command, the exit code, the report digest, and the machine used.
+
+• The record will compare each result with the success measures of the Definition, and will say plainly which were met and which were not.
+
+• Short screen recordings of the clean release, the blocked release, and the four-platform digest comparison are planned, and none exists yet.
+
+DEMONSTRATION CHANGE LOG
+
+• 2026-12-23: the first version of the Demonstration plan, with every item marked planned.

@@ -1,0 +1,400 @@
+3_Pseudocode_v1.txt
+Repository: skew-guard-graph - Version 1 - 2026-12-23
+
+PSEUDOCODE OF SKEW GUARD GRAPH
+
+This document is a stand-alone English Readable Code (ERC) specification, which is structured English that can be translated mechanically into a programming language, so it carries no Purpose clauses.
+
+Every function name begins with the whole-word name of the module that owns it, and every name is lowercase snake_case.
+
+Names such as baseline_node, policy_file, findings, and alerts refer to the data model in the Specification.
+
+The external standard names JSON (JavaScript Object Notation), SARIF (Static Analysis Results Interchange Format), DOT (a text language for describing graphs), and SHA-256 (Secure Hash Algorithm, 256-bit) keep their real names.
+
+A sketch is a small statistical summary of a feature, a bin is one value range that a histogram counts, a cumulative share is the share of all values at or below a point, and linear interpolation means estimating a value between two known points along a straight line.
+
+A blast radius is the set of models that a breached feature can harm, a waiver is a written and time-limited permission to accept a known breach, a golden slice is a fixed set of test inputs run through a candidate pipeline, and an adapter is a thin piece of code that talks to one storage or messaging service.
+
+The population stability index and the Kullback-Leibler divergence are two measures of how far one distribution lies from another.
+
+SKETCH MODULE
+
+Define a function called sketch_to_proportions with inputs bin_counts that performs the following operations:
+
+Calculate the sum of all counts in bin_counts and call it total, and get the total number of items in bin_counts and call it bin_total.
+
+Create a list variable called proportions with initial value empty list.
+
+For each count in bin_counts, perform the following operations:
+
+Add the quotient of the sum of count and one half divided by the sum of total and half of bin_total to the end of proportions.
+
+End the loop.
+
+Return proportions to the calling function.
+
+End the function definition.
+
+Define a function called sketch_rebin_to_edges with inputs source_sketch and target_edges that performs the following operations:
+
+Create a list variable called cumulative_values with initial value empty list.
+
+For each edge in target_edges, add the linear interpolation of the cumulative count of source_sketch at edge to the end of cumulative_values.
+
+Return the differences between each pair of neighboring values in cumulative_values to the calling function.
+
+End the function definition.
+
+Define a function called sketch_merge_histograms with inputs sketch_list that performs the following operations:
+
+Create a list variable called merged_counts with initial value the counts of the first sketch.
+
+For each sketch in sketch_list after the first, perform the following operations:
+
+Call the function sketch_rebin_to_edges with parameters sketch and the edges of the first sketch, and add each result to the matching position of merged_counts.
+
+End the loop.
+
+Return merged_counts to the calling function.
+
+End the function definition.
+
+METRIC MODULE
+
+Define a function called metric_population_stability_index with inputs baseline_counts and candidate_counts that performs the following operations:
+
+Call the function sketch_to_proportions on each list to get baseline_shares and candidate_shares.
+
+Create a number variable called result with initial value zero.
+
+For each position in baseline_shares, set result to the sum of result and the product of the difference of candidate share and baseline share and the natural logarithm of candidate share divided by baseline share.
+
+Return result to the calling function.
+
+End the function definition.
+
+Define a function called metric_kullback_leibler_divergence with inputs baseline_counts and candidate_counts that performs the following operations:
+
+Convert both lists to shares exactly as metric_population_stability_index does.
+
+Return the sum over all positions of candidate share times the natural logarithm of candidate share divided by baseline share to the calling function.
+
+End the function definition.
+
+Define a function called metric_l_infinity_distance with inputs baseline_counts and candidate_counts that performs the following operations:
+
+Calculate the cumulative share of each list at every position, and find the maximum value of the absolute differences of the two cumulative shares.
+
+Return that maximum to the calling function.
+
+End the function definition.
+
+Define a function called metric_null_rate_difference with inputs baseline_sketch and candidate_sketch that performs the following operations:
+
+Return the absolute value of the difference of the two null counts each divided by its total count to the calling function.
+
+End the function definition.
+
+Define a function called metric_compute with inputs metric_name, baseline_sketch, and candidate_sketch that performs the following operations:
+
+Call the function sketch_rebin_to_edges so that both sketches share the baseline edges.
+
+Check if metric_name is psi, l_inf, or kl_div, and if so return the result of the matching metric function above.
+
+Return the result of metric_null_rate_difference to the calling function.
+
+End the function definition.
+
+POLICY AND WAIVER MODULES
+
+Define a function called policy_find_matching with inputs policy_file, feature_identifier, and metric_name that performs the following operations:
+
+Create a list variable called matches with initial value every policy whose metric equals metric_name and whose feature pattern matches feature_identifier.
+
+Check if matches is empty, and if so return the default policy for metric_name to the calling function.
+
+Sort matches by exact match first and then by pattern length, longest first, and check if the first two tie, and if so return the error kind policy_ambiguous.
+
+Return the first match to the calling function.
+
+End the function definition.
+
+Define a function called waiver_find_active with inputs policy_file, feature_identifier, metric_name, and current_time that performs the following operations:
+
+For each waiver in the waivers of policy_file, perform the following operations:
+
+Check if the waiver covers feature_identifier and metric_name, and if so return the word expired with the waiver when expires_at is less than current_time, and the word active with the waiver otherwise.
+
+End the loop.
+
+Return the word none to the calling function.
+
+End the function definition.
+
+Define a function called policy_validate with inputs policy_file and an optional graph that performs the following operations:
+
+For each waiver in the waivers, report waiver_invalid if the owner is missing or expires_at is missing or the life is longer than maximum_waiver_days.
+
+For each policy, report policy_invalid if the fail threshold is less than the warn threshold or the minimum sample size is negative.
+
+If a graph is given, report every pattern that matches no feature.
+
+Return the list of problems to the calling function.
+
+End the function definition.
+
+SAMPLE GUARD MODULE
+
+Define a function called sample_guard_is_sufficient with inputs baseline_sample_count, candidate_sample_count, and min_sample_size that performs the following operations:
+
+Check if baseline_sample_count is less than min_sample_size or candidate_sample_count is less than min_sample_size, and if so return false to the calling function.
+
+Return true to the calling function.
+
+End the function definition.
+
+PRE-PROMOTION GATE MODULE
+
+Define a function called pre_promotion_gate_classify_value with inputs observed_value, warn_threshold, and fail_threshold that performs the following operations:
+
+Check if observed_value is greater than or equal to fail_threshold, and if so return the word fail, and otherwise if it is greater than or equal to warn_threshold, return the word warn.
+
+Return the word ok to the calling function.
+
+End the function definition.
+
+Define a function called pre_promotion_gate_evaluate_feature with inputs baseline_node, candidate_node, rolling_node, policy_file, and current_time that performs the following operations:
+
+Create a list variable called findings with initial value empty list.
+
+Check if the hash rule is require_equal and both transform hashes exist and differ, and if so add a finding with level hash_mismatch to the end of findings.
+
+For each metric in the four policy metrics, perform the following operations:
+
+Call the function policy_find_matching with parameters policy_file, the feature identifier, and the metric.
+
+Call the function sample_guard_is_sufficient and, if it returns false, add a finding with level insufficient_data and skip to the next iteration of the loop.
+
+Call the function metric_compute against the fixed baseline and classify the value, and when the baseline mode is rolling or both, do the same against rolling_node.
+
+Check if the mode is both and only the fixed baseline reaches fail, and if so set the level to warn with the reason seasonal_shift_suspected.
+
+Call the function waiver_find_active, and if it returns active set the level to waived, and if it returns expired keep the true level and add a finding with the reason waiver_expired.
+
+Add the finished finding to the end of findings.
+
+End the loop.
+
+Return findings to the calling function.
+
+End the function definition.
+
+Define a function called pre_promotion_gate_run with inputs baseline_location, candidate_location, policy_location, options, and an optional graph that performs the following operations:
+
+Read all three locations through the storage adapter and import each into guard nodes, returning the error kind location_unreadable or schema_invalid on failure.
+
+Check if the golden slice identifier was given and differs from the slice identifier of any candidate node, and if so return the error kind sketch_incompatible.
+
+Create a list variable called all_findings with initial value empty list.
+
+For each feature identifier in the candidate nodes in sorted order, call the function pre_promotion_gate_evaluate_feature and add the results to the end of all_findings.
+
+Add a finding using unmatched_feature_level for every feature that has no policy.
+
+Call the function alert_create_from_finding for each finding that is not ok, using blast_radius_compute when a graph is given.
+
+Call the function health_score_for_graph and the function output_format_compute_report_digest, and return the guard_report to the calling function.
+
+End the function definition.
+
+HEALTH SCORE MODULE
+
+Define a function called health_score_for_node with inputs findings for one node that performs the following operations:
+
+Check if any finding has level hash_mismatch, and if so return zero.
+
+Check if every finding has level insufficient_data, and if so return the word unknown.
+
+Find the maximum value in the list of observed value divided by fail threshold across the findings, call it worst_ratio.
+
+Return the rounded product of one hundred and the difference of one and the smaller of one and worst_ratio to the calling function.
+
+End the function definition.
+
+Define a function called health_score_for_graph with inputs graph and node_scores that performs the following operations:
+
+Create two number variables called weighted_total and weight_total with initial value zero, then for each node with a known score, set weight to one plus the number of models downstream, then add weight times score to weighted_total and weight to weight_total.
+
+Return the quotient of weighted_total divided by weight_total to the calling function, or the word unknown when weight_total is zero.
+
+End the function definition.
+
+GRAPH AND BLAST RADIUS MODULES
+
+Define a function called graph_build with inputs node_list, edge_list, and model_list that performs the following operations:
+
+Check if any node identifier appears twice or any edge names a missing node, and if so return the error kind configuration_invalid.
+
+Call the function graph_find_cycle on the feeds_feature links, and if a cycle is found return the error kind graph_cycle_detected with the cycle.
+
+Return the guard_graph with nodes and edges sorted by identifier to the calling function.
+
+End the function definition.
+
+Define a function called graph_find_cycle with inputs graph that performs the following operations:
+
+While some node with no incoming feeds_feature link from a remaining node exists, repeat the following steps:
+
+Remove that node and every link that leaves it.
+
+End the loop.
+
+Return the remaining nodes, where a non-empty list means a cycle exists, to the calling function.
+
+End the function definition.
+
+Define a function called blast_radius_compute with inputs graph and start_feature_identifier that performs the following operations:
+
+Create a list variable called queue with initial value the start feature, and a list called visited with the start feature, and a list called affected_models with initial value empty list.
+
+While queue is not empty, repeat the following steps:
+
+Remove the first feature from queue, and for each link leaving it that is not visited, add its target to queue and to visited.
+
+For each consumed_by_model link leaving the feature, add the model with its hop_distance to affected_models unless it is already there.
+
+End the loop.
+
+Sort affected_models by hop_distance and then model_identifier, and return it to the calling function.
+
+End the function definition.
+
+SHADOW DIFF MODULE
+
+Define a function called shadow_diff_build_sketches with inputs observations and bin_count that performs the following operations:
+
+Group the observations by feature_identifier, and check that the group is no larger than the in-memory limit, returning the error kind configuration_invalid if it is.
+
+For each group, sort the production values, take bin edges at equal-frequency positions, and count both value lists into histograms on those edges, and count pairs whose production_value and candidate_value differ by more than the paired tolerance, keeping the share as information.
+
+Return the sketches and the disagreement shares to the calling function.
+
+End the function definition.
+
+Define a function called shadow_diff_run with inputs observations or sketch pairs, policy_file, and graph that performs the following operations:
+
+Call the function shadow_diff_build_sketches when observations were given.
+
+Treat the production sketch as the baseline and the candidate sketch as the candidate, call pre_promotion_gate_evaluate_feature for each feature in sorted order, group the findings by modality in the report, and return the guard_report of kind shadow_diff to the calling function.
+
+End the function definition.
+
+SIMULATION MODULE
+
+Define a function called simulation_inject_drift with inputs sketch, shift, scale, and null_rate_add that performs the following operations:
+
+Calculate the mean and the standard deviation of sketch from its bin centers and counts.
+
+Move every bin edge by shift times the standard deviation, and move each edge's distance from the mean by the factor scale.
+
+Add null_rate_add times total_count to null_count and to total_count.
+
+Return the changed sketch to the calling function.
+
+End the function definition.
+
+Define a function called simulation_run with inputs graph, policy_file, drift_text, and expected_verdict that performs the following operations:
+
+Parse drift_text into the feature, shift, scale, and null_rate_add, returning the error kind configuration_invalid when a part is unknown.
+
+Call simulation_inject_drift on the prod node of that feature, then call pre_promotion_gate_evaluate_feature and blast_radius_compute without writing anywhere.
+
+Check if expected_verdict was given and differs from the verdict, and if so return exit code one.
+
+Return the guard_report of kind simulation to the calling function.
+
+End the function definition.
+
+RUNTIME EVALUATION MODULE
+
+Define a function called runtime_evaluation_run with inputs graph, window_location, policy_file, history_location, and dispatch_flag that performs the following operations:
+
+Read the prod sketches of the window and, for each feature whose baseline mode is rolling or both, read the earlier windows from the history store and call sketch_merge_histograms on the last rolling_window_count windows to form rolling_node.
+
+Call pre_promotion_gate_evaluate_feature for every feature, then record the window and findings in the history store.
+
+Check if dispatch_flag is true, and if so call the function dispatch_send_alerts.
+
+Return the guard_report of kind runtime_evaluation to the calling function.
+
+End the function definition.
+
+ALERT AND DISPATCH MODULES
+
+Define a function called alert_create_from_finding with inputs finding and blast_radius that performs the following operations:
+
+Set severity to critical for fail and hash_mismatch, to warn for warn and insufficient_data, and to info for waived.
+
+Set recommended_action to halt_promotion for hash_mismatch, page_owner for fail, collect_more_samples for insufficient_data, compare_rolling_baseline for seasonal_shift_suspected, and renew_or_remove_waiver for waiver_expired.
+
+Return the guard_alert with the explanation text that names the feature, number, and limit to the calling function.
+
+End the function definition.
+
+Define a function called alert_group_by_root_cause with inputs alerts and graph that performs the following operations:
+
+For each alert, find the most upstream breached feature that feeds its feature, keep only that alert as the head, and add the downstream features to its list of related features.
+
+Return the grouped alerts to the calling function.
+
+End the function definition.
+
+Define a function called dispatch_send_alerts with inputs alerts, policy_file, and dry_run that performs the following operations:
+
+For each alert and each route in alert_routes whose minimum severity and owner filter match, perform the following operations:
+
+Hash the node pair, the reason code, and the policy digest using SHA-256 algorithm to form the deduplication key, and skip to the next iteration of the loop if that key was sent within cooldown_seconds.
+
+Resolve destination_reference through the secret adapter, build the channel payload, and unless dry_run is true send it with up to three attempts and growing delays, recording the delivery result and setting the delivery failure flag if every attempt failed.
+
+End the loop.
+
+Return the delivery results and the flag to the calling function.
+
+End the function definition.
+
+OUTPUT FORMAT AND COMMAND LINE MODULES
+
+Define a function called output_format_compute_report_digest with inputs report that performs the following operations:
+
+Remove identifiers, timestamps, and platform_label from a copy of report.
+
+Write the copy as canonical JSON with sorted keys and no extra spaces, and hash it using SHA-256 algorithm.
+
+Return the hash to the calling function.
+
+End the function definition.
+
+Define a function called output_format_render_dot with inputs graph and report that performs the following operations:
+
+For each node, write a DOT node whose fill color follows its health score, and for each edge write a DOT edge, drawn red when it lies on a blast radius path, and return the DOT text to the calling function.
+
+End the function definition.
+
+Define a function called output_format_render_sarif with inputs report that performs the following operations:
+
+For each finding at level warn or above, write one SARIF result whose message is the explanation and whose location is the feature name, and return the SARIF document to the calling function.
+
+End the function definition.
+
+Define a function called command_line_choose_exit_code with inputs report_or_error, options, and delivery_failed that performs the following operations:
+
+Check if an error exists, and if so return two for input errors, three for storage errors, and five for faults.
+
+Check if delivery_failed is true, and if so return four.
+
+Check if the verdict is fail, or the verdict is warn and fail-on-warning was given, and if so return one.
+
+Return zero to the calling function.
+
+End the function definition.

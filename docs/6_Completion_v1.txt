@@ -1,0 +1,114 @@
+6_Completion_v1.txt
+Repository: skew-guard-graph - Version 1 - 2026-12-23
+
+COMPLETION OF SKEW GUARD GRAPH
+
+This document records the honest status of the tool on 2026-12-23, and it reports only what is true.
+
+STATUS IN ONE PARAGRAPH
+
+The seven documents of the DSPARCD method (Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration) exist at version one, and nothing else exists.
+
+WHAT EXISTS
+
+• The Definition, the Specification, the Pseudocode, the Architecture, the Refinement, this Completion, and the Demonstration exist as plain text files at version one.
+
+• The documents were written by one author in one pass and have not been reviewed by anyone else.
+
+• The seed description of the tool, which the documents expand, exists as a short text file.
+
+WHAT DOES NOT EXIST
+
+• No Rust code has been written, so no program, library, or service exists.
+
+• No test has been written or run, so there are no test results of any size, and no mini-regression or full regression has been run.
+
+• No measurement exists, so every performance figure in the other documents is a target and not a result.
+
+• No JavaScript Object Notation (JSON) Schema file, conformance fixture, or example policy file has been created.
+
+• No platform has been tested, so the compatibility matrix would show not tested for every cell.
+
+• No GitHub repository has been created for the tool, as The Documentation-First Commandment requires the documentation to exist first.
+
+• No scientific paper has been written, and the tool has not been announced.
+
+• No security review, stakeholder sign-off, deployment, or monitoring exists.
+
+COMPATIBILITY MATRIX STATUS
+
+• Open source local path: not tested, because no code exists.
+
+• Google Cloud Platform: not tested, because no code exists.
+
+• Amazon Web Services: not tested, because no code exists.
+
+• Microsoft Azure: not tested, because no code exists.
+
+• Under The Portability Commandment a platform may be listed as supported only after its tests pass, so no platform is listed as supported.
+
+WHAT REMAINS TO BE DONE
+
+• Have someone other than the author review the Definition, the Specification, the Pseudocode, and the Architecture at their gates.
+
+• Resolve the open questions named in the Specification and the Refinement, each by its stated date.
+
+• Create the repository, carrying the seven documents unchanged in its docs folder, and add the license, the constitution copy, and the README file, which is the front page of the repository.
+
+• Write the JSON Schemas, the conformance fixtures, and the example policy and graph files.
+
+• Build the core modules test first, in Chicago style, then the adapters and interfaces in London style.
+
+• Build the command-line program, the Representational State Transfer (REST) interface, and the importers.
+
+• Run the conformance suite on the open source path, then on each of the three clouds, and record exactly which was tested and how fully.
+
+• Build the Python library, then the Java, JavaScript or TypeScript, Go, and C Sharp libraries, each passing the shared suite.
+
+• Run the security review, write the user and developer documentation, and set up monitoring for the service.
+
+• Run the demonstrations and record their honest results.
+
+• Write the scientific paper, which draws on this document, and publish it.
+
+DEFINITION OF DONE FOR VERSION 0.1.0
+
+Version 0.1.0 is done only when every item below is true, and each item will be checked and recorded in a later version of this document.
+
+• All eleven commands exist and obey the exit codes in the Specification.
+
+• Every requirement labeled Must have in the Specification is implemented and has a passing test.
+
+• The conformance suite passes in full on the open source local path with no cloud account.
+
+• The conformance suite passes on at least one platform of each of Google Cloud Platform, Amazon Web Services, and Microsoft Azure, or the platform is listed as not yet supported.
+
+• The report digest is identical for the four-platform fixture on every platform that is listed as supported.
+
+• Every JSON Schema is published, and every output in the Static Analysis Results Interchange Format (SARIF) and the DOT graph language passes its validity check.
+
+• The Python library passes the shared suite, and the other official libraries are either passing or listed as not yet released.
+
+• Every Rust line follows The English Readable Code Commandment, and the annotation verification conditions pass.
+
+• The quality rules of the Refinement hold, and the unit, integration, and system tests pass.
+
+• The README, the user guide, and the seven documents are current and match the code.
+
+• The security review is done, and a software bill of materials is published.
+
+• Any result reported from a partial test run is labeled as a partial run, and never presented as a full run.
+
+RELEASE AND DEPLOYMENT PLAN
+
+This plan is a plan only, and nothing in it has been done.
+
+• Releases are built as one self-contained program file per operating system, and as a container image for service use.
+
+• The service example deployments for each platform grant the least permission needed, and monitoring uses the tool's own Prometheus text gauges.
+
+• Version 1.0.0 is released only when the interface is stable, as the ratified decisions state.
+
+COMPLETION CHANGE LOG
+
+• 2026-12-23: the first version of the Completion, recording that only the seven documents exist.
