@@ -1,0 +1,29 @@
+{
+  "edges": [
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "income@train",
+      "target_node_identifier": "income_bucket@train"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "income@prod",
+      "target_node_identifier": "income_bucket@prod"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income@prod",
+      "target_node_identifier": "model_credit"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income_bucket@prod",
+      "target_node_identifier": "model_offer"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income_bucket@prod",
+      "target_node_identifier": "model_churn"
+    }
+  ]
+}

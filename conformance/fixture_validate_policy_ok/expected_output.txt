@@ -1,0 +1,9 @@
+{
+  "problems": [],
+  "schema_name": "policy_validation_report",
+  "schema_version": "1",
+  "valid": true,
+  "warnings": [
+    "Waiver waiver_income_psi expires within fourteen days"
+  ]
+}

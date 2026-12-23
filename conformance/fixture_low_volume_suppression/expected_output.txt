@@ -1,0 +1,56 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-fccb38963d07f340",
+      "blast_radius": [],
+      "deduplication_key": "fccb38963d07f34029e7526dbaa710f96cb26c1dcf8378190476116e2a62dced",
+      "explanation": "Feature income has too few samples for psi (baseline 50000, candidate 50, minimum 1000), so no statistical breach is reported.",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.0,
+      "owner": "team_pricing",
+      "reason_code": "insufficient_data",
+      "recommended_action": "collect_more_samples",
+      "sample_count": 50,
+      "severity": "warn",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "f0e9162c76f02a5a94e8b7b34fb34d9d7a296b4455819356f52193598716b275",
+  "candidate_digest": "9dbcf8cc713aa3be1fcdd7bfb497c83886b5c45af9442a25281cbc62c21e67bc",
+  "exit_code": 0,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has too few samples for psi (baseline 50000, candidate 50, minimum 1000), so no statistical breach is reported.",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "insufficient_data",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": null,
+      "observed_value": 0.0,
+      "owner": "team_pricing",
+      "reason_code": "insufficient_data",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": null,
+  "minimum_node_health_score": null,
+  "policy_digest": "11fca30a7d7b4f65e5901e218b597d9f653ab40cbcc23488f8e64395b5bac480",
+  "report_digest": "69617167873dc459eac0c3121dee307bc344d75d6743d74b4a9b39e029622739",
+  "report_identifier": "report-69617167873dc459",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "warn"
+}

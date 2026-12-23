@@ -1,0 +1,87 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-310da53314611eb9",
+      "blast_radius": [],
+      "deduplication_key": "310da53314611eb95cad90f4c544fb4f92c079fb26189916c8c0301f79bc7df8",
+      "explanation": "Feature embedding_length has psi 0.5863, which is at or above the fail limit of 0.2500 (baseline 2000 samples, candidate 2000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "embedding_length",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "embedding_length@prod",
+        "candidate_node_identifier": "embedding_length@shadow"
+      },
+      "observed_value": 0.5863347143507835,
+      "owner": "",
+      "reason_code": "threshold_breach",
+      "recommended_action": "page_owner",
+      "sample_count": 2000,
+      "severity": "critical",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "25a7d082061aa522b6ddce389d67b6f116f71cdae3a7ea894ba15aabcc5ed1ca",
+  "candidate_digest": "25a7d082061aa522b6ddce389d67b6f116f71cdae3a7ea894ba15aabcc5ed1ca",
+  "exit_code": 1,
+  "findings": [
+    {
+      "baseline_sample_count": 2000,
+      "baseline_stage": "prod",
+      "candidate_sample_count": 2000,
+      "candidate_stage": "shadow",
+      "explanation": "Feature age has psi 0.0002, which is below the warn limit of 0.1000 (baseline 2000 samples, candidate 2000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "age",
+      "level": "ok",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 100,
+      "observed_value": 0.0002326418388261589,
+      "owner": "",
+      "reason_code": "none",
+      "warn_threshold": 0.1
+    },
+    {
+      "baseline_sample_count": 2000,
+      "baseline_stage": "prod",
+      "candidate_sample_count": 2000,
+      "candidate_stage": "shadow",
+      "explanation": "Feature embedding_length has psi 0.5863, which is at or above the fail limit of 0.2500 (baseline 2000 samples, candidate 2000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "embedding_length",
+      "level": "fail",
+      "metric": "psi",
+      "modality": "text",
+      "node_health_score": 0,
+      "observed_value": 0.5863347143507835,
+      "owner": "",
+      "reason_code": "threshold_breach",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 50.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "e7954724f9b60c7695bdeb0ad63b055fd052f83296b34cd24775506deccf46d7",
+  "report_digest": "ea6e98ea2777e988f22bc1743d2111fe5dc95b9b40e761e2b47307cd884aadd1",
+  "report_identifier": "report-ea6e98ea2777e988",
+  "report_kind": "shadow_diff",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "shadow_disagreement": [
+    {
+      "disagreement_share": 0.9985,
+      "feature_identifier": "age",
+      "modality": "tabular",
+      "pair_count": 2000
+    },
+    {
+      "disagreement_share": 1.0,
+      "feature_identifier": "embedding_length",
+      "modality": "text",
+      "pair_count": 2000
+    }
+  ],
+  "tool_version": "0.1.0",
+  "verdict": "fail"
+}

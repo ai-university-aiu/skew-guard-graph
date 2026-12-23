@@ -1,0 +1,212 @@
+{
+  "edges": [
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "income@prod",
+      "target_node_identifier": "income_bucket@prod"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income@prod",
+      "target_node_identifier": "model_credit"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "income@train",
+      "target_node_identifier": "income_bucket@train"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income_bucket@prod",
+      "target_node_identifier": "model_churn"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "income_bucket@prod",
+      "target_node_identifier": "model_offer"
+    }
+  ],
+  "graph_identifier": "guard_graph",
+  "models": [
+    {
+      "consumed_feature_identifiers": [
+        "income_bucket"
+      ],
+      "criticality": "low",
+      "model_identifier": "model_churn",
+      "owner": "team_ranking"
+    },
+    {
+      "consumed_feature_identifiers": [
+        "income"
+      ],
+      "criticality": "high",
+      "model_identifier": "model_credit",
+      "owner": "team_ranking"
+    },
+    {
+      "consumed_feature_identifiers": [
+        "income_bucket"
+      ],
+      "criticality": "medium",
+      "model_identifier": "model_offer",
+      "owner": "team_ranking"
+    }
+  ],
+  "nodes": [
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "income",
+      "modality": "tabular",
+      "node_identifier": "income@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "income",
+      "modality": "tabular",
+      "node_identifier": "income@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "income_bucket",
+      "modality": "tabular",
+      "node_identifier": "income_bucket@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "income_bucket",
+      "modality": "tabular",
+      "node_identifier": "income_bucket@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    }
+  ],
+  "schema_name": "guard_graph",
+  "schema_version": "1"
+}

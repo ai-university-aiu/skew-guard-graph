@@ -1,0 +1,35 @@
+{
+  "alerts": [],
+  "baseline_digest": "7d50a0f98bd736cd684f0e556ff55e6007e79c805ac7c585ee33299e7e4ef2d4",
+  "candidate_digest": "caca2769ad710355a0b785a4dbb9177ebad165f19d61599481f8edd761aecf5e",
+  "exit_code": 0,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "prod",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 0.0000, which is below the warn limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "ok",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 100,
+      "observed_value": 0.0,
+      "owner": "team_pricing",
+      "reason_code": "none",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 100.0,
+  "minimum_node_health_score": 100,
+  "policy_digest": "11fca30a7d7b4f65e5901e218b597d9f653ab40cbcc23488f8e64395b5bac480",
+  "report_digest": "f7d8c41ffbb60e0329d091fa89c5a64e34add1f7a42b33b6d27b3121736a0c34",
+  "report_identifier": "report-f7d8c41ffbb60e03",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "pass"
+}

@@ -1,0 +1,77 @@
+{
+  "datasets": [
+    {
+      "features": [
+        {
+          "name": "income",
+          "numStats": {
+            "commonStats": {
+              "numMissing": "0",
+              "numNonMissing": "50000"
+            },
+            "histograms": [
+              {
+                "buckets": [
+                  {
+                    "highValue": 10.0,
+                    "lowValue": 0.0,
+                    "sampleCount": 192
+                  },
+                  {
+                    "highValue": 20.0,
+                    "lowValue": 10.0,
+                    "sampleCount": 946
+                  },
+                  {
+                    "highValue": 30.0,
+                    "lowValue": 20.0,
+                    "sampleCount": 3423
+                  },
+                  {
+                    "highValue": 40.0,
+                    "lowValue": 30.0,
+                    "sampleCount": 8064
+                  },
+                  {
+                    "highValue": 50.0,
+                    "lowValue": 40.0,
+                    "sampleCount": 12375
+                  },
+                  {
+                    "highValue": 60.0,
+                    "lowValue": 50.0,
+                    "sampleCount": 12375
+                  },
+                  {
+                    "highValue": 70.0,
+                    "lowValue": 60.0,
+                    "sampleCount": 8064
+                  },
+                  {
+                    "highValue": 80.0,
+                    "lowValue": 70.0,
+                    "sampleCount": 3423
+                  },
+                  {
+                    "highValue": 90.0,
+                    "lowValue": 80.0,
+                    "sampleCount": 946
+                  },
+                  {
+                    "highValue": 100.0,
+                    "lowValue": 90.0,
+                    "sampleCount": 192
+                  }
+                ],
+                "type": "STANDARD"
+              }
+            ]
+          },
+          "type": "FLOAT"
+        }
+      ],
+      "name": "train",
+      "numExamples": "50000"
+    }
+  ]
+}

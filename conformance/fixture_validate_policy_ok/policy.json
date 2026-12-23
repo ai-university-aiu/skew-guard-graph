@@ -1,0 +1,44 @@
+{
+  "alert_routes": [],
+  "defaults": {
+    "unmatched_feature_level": "warn"
+  },
+  "maximum_waiver_days": 90,
+  "policies": [
+    {
+      "baseline_mode": "fixed_training",
+      "fail_threshold": 0.25,
+      "feature_pattern": "income",
+      "hash_rule": "require_equal",
+      "metric": "psi",
+      "min_sample_size": 1000,
+      "policy_identifier": "p_psi",
+      "rolling_window_count": 3,
+      "warn_threshold": 0.1
+    },
+    {
+      "baseline_mode": "fixed_training",
+      "fail_threshold": 0.2,
+      "feature_pattern": "income",
+      "hash_rule": "require_equal",
+      "metric": "l_inf",
+      "min_sample_size": 1000,
+      "policy_identifier": "p_l_inf",
+      "rolling_window_count": 3,
+      "warn_threshold": 0.1
+    }
+  ],
+  "schema_name": "policy_file",
+  "schema_version": "1",
+  "waivers": [
+    {
+      "created_at": "2026-12-20T00:00:00Z",
+      "expires_at": "2026-12-30T00:00:00Z",
+      "feature_identifier": "income",
+      "metric": "psi",
+      "owner": "team_pricing",
+      "reason": "Known campaign shift",
+      "waiver_identifier": "waiver_income_psi"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "arguments": [
+    "simulate",
+    "--graph",
+    "{fixture}/graph.json",
+    "--policy",
+    "{fixture}/policy.json",
+    "--inject-drift",
+    "feature=income,shift=+0.25",
+    "--expect-verdict",
+    "pass",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 0,
+  "name": "fixture_simulation_income_shift"
+}

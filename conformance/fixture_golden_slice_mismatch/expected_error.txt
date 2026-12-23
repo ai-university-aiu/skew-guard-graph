@@ -1,0 +1,1 @@
+{"error_kind":"sketch_incompatible","location":"golden-slice-identifier","message":"A candidate node was not computed on the golden slice slice_main","remediation":"Recompute the candidate sketches on the golden slice"}

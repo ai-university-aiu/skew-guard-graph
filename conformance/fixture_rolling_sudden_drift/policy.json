@@ -1,0 +1,23 @@
+{
+  "alert_routes": [],
+  "defaults": {
+    "unmatched_feature_level": "warn"
+  },
+  "maximum_waiver_days": 90,
+  "policies": [
+    {
+      "baseline_mode": "both",
+      "fail_threshold": 0.25,
+      "feature_pattern": "income",
+      "hash_rule": "require_equal",
+      "metric": "psi",
+      "min_sample_size": 1000,
+      "policy_identifier": "p_psi",
+      "rolling_window_count": 3,
+      "warn_threshold": 0.1
+    }
+  ],
+  "schema_name": "policy_file",
+  "schema_version": "1",
+  "waivers": []
+}

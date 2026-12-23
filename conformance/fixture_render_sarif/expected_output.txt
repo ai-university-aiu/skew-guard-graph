@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "income"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples)."
+          },
+          "ruleId": "psi"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/ai-university-aiu/skew-guard-graph",
+          "name": "skew_guard_graph",
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,57 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-bffb7c8b6d3dff88",
+      "blast_radius": [],
+      "deduplication_key": "bffb7c8b6d3dff88fc2d14050942f7d9703b0141c02d54b825fe9508c1283175",
+      "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.4717226500110632,
+      "owner": "team_pricing",
+      "reason_code": "waived_breach",
+      "recommended_action": "no_action",
+      "sample_count": 50000,
+      "severity": "info",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "f0e9162c76f02a5a94e8b7b34fb34d9d7a296b4455819356f52193598716b275",
+  "candidate_digest": "dff4ea3c9b0b337921bbb0ec3299912f12eb23ff0b0c0e7f37cea578a0f1baec",
+  "exit_code": 0,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "waived",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 0.4717226500110632,
+      "owner": "team_pricing",
+      "reason_code": "waived_breach",
+      "waiver_identifier": "waiver_income_psi",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 0.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "679578a16d67f044e437e585d3ea816cf17fc34b9063f6d657de72c7a6938fd9",
+  "report_digest": "9964fc5050c92567064b438711d2c37a0f006904a9c65ba2fd220fed6f619811",
+  "report_identifier": "report-9964fc5050c92567",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "pass"
+}

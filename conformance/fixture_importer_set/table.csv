@@ -1,0 +1,2 @@
+feature_identifier,stage,owner,bin_edges,bin_counts,null_count,total_count
+income,prod,team_pricing,0.0;10.0;20.0;30.0;40.0;50.0;60.0;70.0;80.0;90.0;100.0,192;946;3423;8064;12375;12375;8064;3423;946;192,0,50000

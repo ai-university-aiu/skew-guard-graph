@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "check",
+    "--baseline",
+    "{fixture}/baseline.json",
+    "--candidate",
+    "{fixture}/candidate.json",
+    "--policy",
+    "{fixture}/policy.json",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 1,
+  "name": "fixture_transform_hash_mismatch"
+}

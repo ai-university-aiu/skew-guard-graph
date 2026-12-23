@@ -1,0 +1,104 @@
+{
+  "delivery_results": [
+    {
+      "alert_identifier": "alert-e0deabfc04e39875",
+      "attempts": 0,
+      "channel": "github_checks",
+      "message": "Dry run: nothing was sent",
+      "payload": {
+        "conclusion": "failure",
+        "name": "skew_guard_graph",
+        "output": {
+          "summary": "[critical] Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples). Recommended action: page_owner. Affected models: model_credit, model_churn, model_offer.",
+          "title": "Feature skew: income"
+        },
+        "status": "completed"
+      },
+      "route_identifier": "route_github_checks",
+      "status": "dry_run"
+    },
+    {
+      "alert_identifier": "alert-e0deabfc04e39875",
+      "attempts": 0,
+      "channel": "pagerduty",
+      "message": "Dry run: nothing was sent",
+      "payload": {
+        "dedup_key": "e0deabfc04e39875ef201cb7bea4c2689862a90ccc88fb438b122fa9a7440d85",
+        "event_action": "trigger",
+        "payload": {
+          "custom_details": {
+            "feature": "income",
+            "metric": "psi",
+            "observed_value": 0.4717226500110632,
+            "reason_code": "threshold_breach"
+          },
+          "severity": "critical",
+          "source": "skew_guard_graph",
+          "summary": "[critical] Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples). Recommended action: page_owner. Affected models: model_credit, model_churn, model_offer."
+        }
+      },
+      "route_identifier": "route_pagerduty",
+      "status": "dry_run"
+    },
+    {
+      "alert_identifier": "alert-e0deabfc04e39875",
+      "attempts": 0,
+      "channel": "slack",
+      "message": "Dry run: nothing was sent",
+      "payload": {
+        "text": "[critical] Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples). Recommended action: page_owner. Affected models: model_credit, model_churn, model_offer."
+      },
+      "route_identifier": "route_slack",
+      "status": "dry_run"
+    },
+    {
+      "alert_identifier": "alert-e0deabfc04e39875",
+      "attempts": 0,
+      "channel": "webhook",
+      "message": "Dry run: nothing was sent",
+      "payload": {
+        "alert_identifier": "alert-e0deabfc04e39875",
+        "blast_radius": [
+          {
+            "criticality": "high",
+            "hop_distance": 1,
+            "model_identifier": "model_credit",
+            "owner": "team_ranking"
+          },
+          {
+            "criticality": "low",
+            "hop_distance": 2,
+            "model_identifier": "model_churn",
+            "owner": "team_ranking"
+          },
+          {
+            "criticality": "medium",
+            "hop_distance": 2,
+            "model_identifier": "model_offer",
+            "owner": "team_ranking"
+          }
+        ],
+        "deduplication_key": "e0deabfc04e39875ef201cb7bea4c2689862a90ccc88fb438b122fa9a7440d85",
+        "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+        "fail_threshold": 0.25,
+        "feature_identifier": "income",
+        "metric": "psi",
+        "node_pair": {
+          "baseline_node_identifier": "income@train",
+          "candidate_node_identifier": "income@prod"
+        },
+        "observed_value": 0.4717226500110632,
+        "owner": "team_pricing",
+        "reason_code": "threshold_breach",
+        "recommended_action": "page_owner",
+        "sample_count": 50000,
+        "severity": "critical",
+        "warn_threshold": 0.1
+      },
+      "route_identifier": "route_webhook",
+      "status": "dry_run"
+    }
+  ],
+  "schema_name": "delivery_report",
+  "schema_version": "1"
+}
