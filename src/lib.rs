@@ -4,6 +4,10 @@ pub mod alert;
 pub mod blast_radius;
 // Declare the module clock_adapter - Purpose: Expose it as part of the library
 pub mod clock_adapter;
+// Declare the module cloud_storage, built only with a cloud feature - Purpose: Keep the default build free of cloud dependencies
+#[cfg(feature = "cloud_common")]
+// Declare the cloud storage module - Purpose: Make the adapter available only when a cloud feature is on
+pub mod cloud_storage;
 // Declare the module command_arguments - Purpose: Expose it as part of the library
 pub mod command_arguments;
 // Declare the module command_gate - Purpose: Expose it as part of the library
@@ -38,12 +42,28 @@ pub mod importer_csv;
 pub mod importer_prometheus;
 // Declare the module importer_tensorflow - Purpose: Expose it as part of the library
 pub mod importer_tensorflow;
+// Declare the module location - Purpose: Expose it as part of the library
+pub mod location;
 // Declare the module metric - Purpose: Expose it as part of the library
 pub mod metric;
 // Declare the module notification_adapter - Purpose: Expose it as part of the library
 pub mod notification_adapter;
 // Declare the module output_format - Purpose: Expose it as part of the library
 pub mod output_format;
+// Declare the module platform_amazon_web_services, built only with its feature - Purpose: Keep vendor code in its own adapter
+#[cfg(feature = "amazon_web_services")]
+// Declare the platform adapter module - Purpose: Make the vendor code available only when its feature is on
+pub mod platform_amazon_web_services;
+// Declare the module platform_google_cloud, built only with its feature - Purpose: Keep vendor code in its own adapter
+#[cfg(feature = "google_cloud")]
+// Declare the platform adapter module - Purpose: Make the vendor code available only when its feature is on
+pub mod platform_google_cloud;
+// Declare the module platform_microsoft_azure, built only with its feature - Purpose: Keep vendor code in its own adapter
+#[cfg(feature = "microsoft_azure")]
+// Declare the platform adapter module - Purpose: Make the vendor code available only when its feature is on
+pub mod platform_microsoft_azure;
+// Declare the module platform_storage - Purpose: Expose it as part of the library
+pub mod platform_storage;
 // Declare the module policy - Purpose: Expose it as part of the library
 pub mod policy;
 // Declare the module policy_model - Purpose: Expose it as part of the library
