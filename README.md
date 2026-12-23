@@ -65,6 +65,7 @@ Commands: `build_graph`, `check`, `shadow_diff`, `evaluate`, `blast_radius`, `si
 | [Refinement](docs/5_Refinement_v2.txt) | the tests as run, measured results, and decisions to review |
 | [Completion](docs/6_Completion_v2.txt) | the honest status report (what is built and what is NOT BUILT) |
 | [Demonstration](docs/7_Demonstration_v2.txt) | which demonstration scenarios were run and what they showed |
+| [Announcing paper](paper/skew_guard_graph_paper_v1.txt) | the scientific paper that announces version 0.1.0, with its evidence and its limits |
 
 ## How it is built
 
