@@ -1,0 +1,148 @@
+1_Definition_v1.txt
+Repository: skew-guard-graph - Version 1 - 2026-12-23
+
+DEFINITION OF SKEW GUARD GRAPH
+
+This document is the Vision Document of the tool, which is one of the seven documents of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+It answers three questions before any requirement is written: what the tool is, what it is not, and which rules settle every later argument.
+
+THE ONE-SENTENCE ESSENCE
+
+Skew Guard Graph watches the feature pipelines that feed machine learning models, scores the health of every feature on a graph, and stops a release or calls the owner when a feature's statistics or transform hash drift past a written policy.
+
+WHAT IT IS
+
+Skew Guard Graph is a command-line program and a small service that compares two descriptions of the same feature, such as the description made at training time and the description made while serving, and decides whether they still agree.
+
+A feature is one named input column or signal that a model reads, such as a customer's income.
+
+Training-serving skew is the harmful gap that appears when the data a model learned from and the data it sees in use stop matching.
+
+Drift is the same kind of gap seen over time, when live data slowly or suddenly changes away from its earlier shape.
+
+The tool does not look at raw rows of data, because it compares sketches, which are small statistical summaries of a feature such as a histogram (counts of values in value ranges), quantiles (the values below which a stated share of the data falls), and a distinct-count estimate.
+
+The tool arranges features, the stages they pass through, and the models that read them as a graph, which is a set of items joined by links.
+
+Each feature at each stage receives a health score from zero to one hundred, and the graph as a whole receives a summary score.
+
+The tool offers three gates, which are checks that can stop work.
+
+• The Continuous Integration (CI) pre-promotion gate compares the candidate serving path, run on a golden test slice, against the training baseline before a rollout.
+
+• The shadow traffic diffing gate scores how far a candidate pipeline's outputs diverge from production outputs for the same mirrored requests, feature by feature and modality by modality.
+
+• The blast-radius propagation gate walks the links downstream from a breached feature and lists every model that is affected.
+
+A baseline is the reference description that a candidate is compared with, and a candidate is the new pipeline or window that is being judged.
+
+A threshold policy is a written file of limits, owned by people, that states how much difference is a warning and how much is a failure.
+
+WHAT IT IS NOT
+
+• It is not a traffic proxy, and it never sits in the path of a live prediction request, so it cannot slow a prediction down.
+
+• It does not rewrite or repair transforms, and it does not generate curriculum documentation.
+
+• It does not train models, serve models, or run extract-transform-load jobs.
+
+• It is not a general data-quality suite, and it measures only the distribution metrics and the transform hash rule named in its policy.
+
+• It is not a dashboard product, although it emits open formats that dashboards can draw.
+
+• It is not an incident management system, and it hands alerts to the systems the owner already uses.
+
+• It does not decide on its own what a safe threshold is, because thresholds belong to people.
+
+• It does not depend on any one cloud vendor, and it does not read or write any other tool's private files.
+
+GUIDING PRINCIPLES
+
+• Say it plainly: every verdict names the feature, the metric, the number, the limit, and the reason, so that a newcomer can read it without help.
+
+• Same input, same answer: the same files and the same policy give the same verdict and the same report digest on every machine and every platform.
+
+• Evidence before alarm: a statistical breach is reported only when enough samples exist, and otherwise the tool says that data is insufficient instead of crying wolf.
+
+• Show who is hurt: every alert lists the downstream models in the blast radius, because a breach with no named victim is easy to ignore.
+
+• Policy belongs to people: thresholds, waivers, and routes live in a reviewed file with named owners and expiry dates, never inside the code.
+
+• Stand alone and speak open formats: the tool shares no code with the other five primitives, and it reads and writes JavaScript Object Notation (JSON), the DOT graph language, and the Static Analysis Results Interchange Format (SARIF).
+
+• Boring and open beats clever: a single Rust program, plain files, and plain web calls run on an ordinary computer first and on the three major clouds after that.
+
+WHO USES IT AND THE PROBLEM IT SOLVES
+
+• Machine learning engineers use it as a release gate, so that a pipeline change that quietly shifts a feature cannot reach production unnoticed.
+
+• Platform and operations engineers use it to run scheduled checks and to route alerts to chat and paging services.
+
+• Model owners use it to learn which of their models a shared upstream feature can hurt.
+
+• Reviewers and auditors use it to read one report that explains why a promotion was allowed or blocked.
+
+The problem is that a model can stay healthy in every unit test while its inputs quietly stop matching what it learned from.
+
+Today the evidence is scattered across statistics files, monitoring dashboards, and people's memories, and nothing joins it into a single decision that can halt a rollout.
+
+Alert fatigue makes the problem worse, because tools that warn on thin samples or ordinary seasonal swings teach people to ignore warnings.
+
+THE BOLD DEFINING DECISIONS
+
+• Decision: compare sketches, not raw data.
+
+◦ Rejected alternative: reading raw rows, which would move private data, cost more, and differ between platforms.
+
+• Decision: stay out of the request path and score mirrored pairs and summaries that the owner's own gateway or pipeline supplies.
+
+◦ Rejected alternative: an inline proxy, which could harm live latency and would turn the tool into infrastructure.
+
+• Decision: represent the pipeline as a health-scored graph.
+
+◦ Rejected alternative: a flat list of per-feature checks, which cannot say who is downstream.
+
+• Decision: keep the verdict separate from the health score, so that the verdict always comes from stated policy rules and the score is only a summary for people.
+
+◦ Rejected alternative: letting a score cutoff decide the verdict, which would hide the reason behind a single number.
+
+• Decision: write the core once in Rust and reach other languages through the command line, schemas, and a web interface.
+
+◦ Rejected alternative: separate rewrites per language, which would create the very mismatch the tool exists to catch.
+
+SUCCESS MEASURES
+
+• Detection measure: in the planned conformance suite, every injected drift at or above a fail threshold produces a critical alert, and no clean fixture produces one.
+
+• Same-answer measure: the same conformance inputs produce identical report digests on a local machine, Google Cloud Platform, Amazon Web Services, and Microsoft Azure.
+
+• Speed and ease measure: a new user runs a first check on example files in under ten minutes, and a check of one thousand features finishes in under three seconds on an ordinary laptop, not counting network time.
+
+These measures are promises and targets only, and no measurement exists yet, because nothing has been built.
+
+THE CONCEPTUAL OWNER
+
+The conceptual owner is the Owner named in The Constitution of the Six Primitives, who guards the concept through every later phase.
+
+THE VISION
+
+A team that adopts Skew Guard Graph should be able to say, before any release, which features changed, by how much, who owns them, and which models would suffer, and should be able to prove it with one small report.
+
+The tool should feel like a smoke detector for feature pipelines: quiet when all is well, loud and specific when it is not, and cheap enough that nobody removes it.
+
+DEFINITION REFLECTION
+
+This concept was chosen over the neighboring idea of a general model-monitoring platform because a narrow tool that does one job and exits with a clear code can be trusted as a gate.
+
+The bet is that a graph with named owners and models turns statistical breaches into decisions that people act on.
+
+Four things would prove the concept wrong: if teams find the graph adds nothing beyond per-feature checks, if keeping the graph current costs more than it saves, if the low-volume rule hides real breaches, or if the thresholds prove impossible to agree on.
+
+The problem is wicked, meaning it cannot be fully understood until the tool is used, so the thresholds, the health score formula, and the shadow diffing inputs are expected to be revisited through the change log below.
+
+What the tool refuses to build is a proxy, a repair engine, a dashboard, and a vendor-bound service.
+
+DEFINITION CHANGE LOG
+
+• 2026-12-23: this is the first version of the Definition, and no earlier version exists, so nothing has been changed yet.

@@ -1,0 +1,236 @@
+5_Refinement_v1.txt
+Repository: skew-guard-graph - Version 1 - 2026-12-23
+
+REFINEMENT OF SKEW GUARD GRAPH
+
+This document is the plan for improving the design and the code through repeated cycles of testing and revision, and no code or test exists yet.
+
+It states which tests will be written in which style, what the shared conformance suite will contain, what the performance targets are, what could go wrong, and what must be true before the phase gates are passed.
+
+Terms are defined where they first appear.
+
+THE TEST-DRIVEN APPROACH
+
+Test-Driven Development (TDD) is the practice of writing an automated test that fails first, then writing just enough code to make it pass, then cleaning up, a cycle called Red-Green-Refactor.
+
+The tool uses both schools of TDD, each where it fits, as the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method requires.
+
+The Chicago School checks the resulting answer with real collaborating parts and few or no mocks, where a mock is a stand-in fake of a part that cannot run in a test.
+
+The London School tests a unit in isolation with mocks and checks the conversation between units.
+
+The rule of choice is that core calculation uses the Chicago style, and boundaries to slow, random, costly, or outside things use the London style.
+
+CHICAGO STYLE TESTS (CORE LOGIC)
+
+• sketch: converting counts to smoothed shares, re-binning to new edges, and merging histograms are tested with real small sketches and exact expected numbers.
+
+• metric: psi, l_inf, kl_div, and null_rate are tested on hand-computed pairs, on identical pairs that must give zero, and on shifted pairs that must give the documented values.
+
+• policy and waiver: matching by exact name and by star pattern, ambiguity, defaults, and active or expired waivers are tested with real policy files and a fixed current_time.
+
+• sample_guard: fewer samples than min_sample_size on either side must give insufficient_data and never a breach.
+
+• pre_promotion_gate: whole findings lists are checked for fixture pairs, including the hash rule, rolling and both modes, and waived findings.
+
+• health_score and graph: scores, cycle rejection, and sorting are tested on real small graphs.
+
+• blast_radius: chains, diamonds, wide fan-outs, and unreachable nodes are tested, and each model must appear once in a fixed order.
+
+• shadow_diff and simulation: sketches built from small observation lists and drift injected into known sketches are checked against exact results.
+
+• alert and output_format: severity, recommended action, grouping, canonical JavaScript Object Notation (JSON), digests, the DOT graph language, the Static Analysis Results Interchange Format (SARIF), and the Prometheus text format are checked as final documents, and the digest is compared with a recorded value.
+
+• importer: each format is tested by parsing a real small sample file and comparing the guard nodes to a recorded answer.
+
+LONDON STYLE TESTS (BOUNDARIES)
+
+• storage_adapter: the library code that selects an adapter by location scheme is tested with a mock adapter, and each real adapter is tested against a recorded or local fake service for the same contract.
+
+• secret_adapter: the gateway is tested with a mock that proves the secret is requested once, used once, and never logged.
+
+• notification_adapter and dispatch: mocks prove the retry count of three, the growing delays, the cooldown, and the skip of a deduplicated key, and that a failed delivery changes only the exit code.
+
+• history_store: mocks prove that windows are appended and read in order and that an alert is recorded after sending.
+
+• runtime_evaluation: a mock clock and a mock history store prove that the interval timer calls the evaluation once per interval.
+
+• rest_interface: mocks of the library functions prove that each route calls the right function with the right arguments and maps each error kind to its status.
+
+• command_line: mocks prove that arguments reach the right library function and that the exit code rule is applied.
+
+THE CONFORMANCE TEST SUITE
+
+The conformance suite is a fixed set of example inputs and expected outputs that every build and every library must pass with identical answers.
+
+• fixture_clean_pair: baseline and candidate agree, and the expected exit code is zero.
+
+• fixture_psi_warn and fixture_psi_fail: the psi value lies between the thresholds and above the fail threshold, with exit codes zero and one.
+
+• fixture_l_inf_fail, fixture_kl_div_fail, and fixture_null_rate_fail: one fail case for each remaining metric.
+
+• fixture_transform_hash_mismatch: equal distributions with differing hashes must give hash_mismatch and exit code one.
+
+• fixture_low_volume_suppression: fifty samples against a minimum of one thousand must give insufficient_data and exit code zero.
+
+• fixture_rolling_baseline_seasonal: a shift against the fixed baseline that matches the rolling baseline must give seasonal_shift_suspected in both mode.
+
+• fixture_blast_radius_diamond and fixture_blast_radius_chain: each affected model appears once with the right hop_distance.
+
+• fixture_graph_cycle: build_graph must refuse with graph_cycle_detected.
+
+• fixture_waiver_active must yield level waived, and fixture_waiver_expired must yield waiver_expired and exit code one.
+
+• fixture_waiver_missing_owner: validate_policy must report waiver_invalid.
+
+• fixture_policy_ambiguous: two equal patterns must give policy_ambiguous.
+
+• fixture_importer_set: one small sample for each importer, all of which must yield the same guard nodes when they describe the same data.
+
+• fixture_simulation_income_shift: injecting a shift of plus one quarter of a standard deviation must give the recorded verdict and blast radius.
+
+• fixture_dispatch_dry_run: the payloads for the four channels must match recorded documents with secrets redacted.
+
+• fixture_four_platform_digest: one input set whose report_digest must be identical on every platform.
+
+Each fixture lists its input files, its command, its expected exit code, and its expected report with the digest.
+
+EDGE CASES
+
+• An empty histogram, a histogram with all counts in one bin, and a total_count of zero must be handled without division by zero.
+
+• Zero baseline counts in a bin must be smoothed and must not give infinite values.
+
+• Not-a-number and infinite values in a sketch must be rejected with sketch_incompatible.
+
+• Different bin edges between baseline and candidate must be re-binned, and a candidate range wholly outside the baseline range must count entirely in the end bins and give a large metric rather than an error.
+
+• A feature present on one side only must produce a finding, never a silent skip.
+
+• A categorical label missing on one side must go to other_labels with smoothing.
+
+• A rolling baseline with fewer windows than rolling_window_count must report insufficient_data.
+
+• A policy threshold equal to the observed value must count as a breach, as the pseudocode states.
+
+• A waiver expiring at the exact current_time must count as expired.
+
+• A webhook that answers slowly must time out and count as a failed attempt.
+
+• A graph with a feature that no model reads must give an empty blast radius and no error.
+
+• Locations with spaces, unusual characters, or a trailing slash must be handled the same on every platform.
+
+PROPERTY TESTS
+
+A property test generates many random inputs and checks a rule that must always hold.
+
+• psi and kl_div are never negative, and are zero for identical distributions.
+
+• psi gives the same value when baseline and candidate counts on identical edges are swapped, and kl_div is not required to.
+
+• l_inf lies between zero and one, and null_rate lies between zero and one.
+
+• Merging histograms in any order gives the same counts.
+
+• Running a command twice on the same input gives the same report_digest.
+
+• Adding an unrelated feature to the graph never changes the blast radius of another feature.
+
+PERFORMANCE TARGETS
+
+These are targets to be measured, and no measurement exists yet.
+
+• A check of one thousand features with one hundred bins each finishes in under three seconds on a four-core laptop, excluding network time.
+
+• A blast radius on a graph of ten thousand nodes and fifty thousand links finishes in under two hundred milliseconds.
+
+• A check of ten thousand features stays under five hundred twelve megabytes of memory.
+
+• A shadow diff of five million paired values for one feature finishes in under thirty seconds.
+
+• The service answers a check request for one hundred features in under one second at the ninety-fifth percentile, meaning that ninety-five of every one hundred requests are at least that fast.
+
+• Benchmarks run in the repository's own build and record results in a file, and a regression of more than twenty percent blocks a merge.
+
+QUALITY RULES
+
+• Every source file stays at or under five hundred lines, and every function stays at or under fifty lines.
+
+• No secret is written in code, and all external input is validated before it is trusted.
+
+• Every Rust line carries English Readable Code comments with the Purpose clause, as The English Readable Code Commandment requires, and this is checked by the annotation verification conditions at the Refinement gate.
+
+• Commit messages use the prefixes feat, test, fix, docs, arch, quality, and deploy.
+
+• The seven documents are updated in the same change as any code change that affects them.
+
+RISK REGISTER
+
+• risk_alert_fatigue: likelihood medium, impact high, so mitigate with the minimum sample rule, grouping, deduplication, and cooldowns, owned by the Owner.
+
+• risk_threshold_miscalibration: likelihood high, impact high, so mitigate with the simulate command, example policies with stated rationale, and rolling baselines, owned by the Owner.
+
+• risk_sketch_resolution_error: likelihood medium, impact medium, so mitigate with documented re-binning error bounds and tests on coarse sketches, owned by the Owner.
+
+• risk_importer_format_change: likelihood high, impact medium, so mitigate with pinned sample files and a visible importer version in each report, owned by the Owner.
+
+• risk_floating_point_divergence: likelihood low, impact high, so mitigate with the four-platform digest fixture and a fixed order of operations, owned by the Owner.
+
+• risk_platform_adapter_drift: likelihood medium, impact medium, so mitigate with shared contract tests and the compatibility matrix, owned by the Owner.
+
+• risk_scope_creep_into_proxy: likelihood medium, impact high, so mitigate by the non-goals in the Definition and the change log rule, owned by the Owner.
+
+• risk_webhook_delivery_failure: likelihood medium, impact medium, so mitigate with retries, a separate exit code, and dry-run payload checks, owned by the Owner.
+
+• risk_secret_exposure: likelihood low, impact high, so mitigate with references only, redaction, and log tests, owned by the Owner.
+
+• risk_graph_staleness: likelihood high, impact medium, so mitigate by reporting features with no node and nodes with no owner, owned by the Owner.
+
+PHASE GATE CHECKLIST
+
+Each gate is a short checklist that a phase's document must satisfy before the next phase begins, and the status shown is the honest status on 2026-12-23.
+
+• Definition gate: concept stated in one sentence, audience and problem named, non-goals listed, principles written, success measures checkable, conceptual owner named, and one-page brevity; the document is written but awaits review by someone other than its author.
+
+• Specification gate: every requirement has a priority on the MoSCoW scale, where Must have means the product fails without it, and an acceptance test, traces to a principle, has a labeled scope, and every open question has an owner and a date; written, review pending.
+
+• Pseudocode gate: every Must have requirement has its logic in plain language, tests are planned for each piece, and no real programming-language code has crept in; written, review pending.
+
+• Architecture gate: components and interfaces defined, each changeable decision hidden in one module, technology choices justified, and the design checked against the team; written, review pending.
+
+• Refinement gate: the tests pass in both styles, every Must have requirement is implemented, the quality rules are met, and the definition has been re-read; not passed, because no code exists.
+
+• Completion gate: tests pass at unit, integration, and system levels, documentation exists, the system is deployed with monitoring, the security review is done, and stakeholders have signed off; not passed.
+
+• Demonstration gate: the demonstration runs honestly and reproducibly, results are compared with the success measures, and limits are written down; not passed.
+
+TRACKED REFINEMENTS
+
+• refinement_inject_drift_meaning: decide whether shift is measured in standard deviations or a share of the interquartile range, answer needed by 2027-01-31.
+
+• refinement_jensen_shannon_metric: decide whether to add a symmetric metric, answer needed by 2027-02-28.
+
+• refinement_parquet_reader: add a Parquet importer for Spark output after version 0.1.0.
+
+• refinement_quantile_sketch_accuracy: measure how much error converting quantile summaries to histograms adds.
+
+• refinement_shadow_streaming: allow shadow_diff to stream very large batches without the in-memory limit.
+
+• refinement_mirroring_guide: write a guide showing how to mirror live requests with common gateways, without building a proxy.
+
+• refinement_warehouse_history_stores: build and test the BigQuery, Redshift, and Synapse history stores.
+
+• refinement_library_cohort: build the Python library first, then Java, JavaScript or TypeScript, Go, and C Sharp.
+
+REFLECTION
+
+• The split between the Chicago and London schools follows the rule that results matter in the core and conversations matter at the edge.
+
+• The riskiest guess is that default thresholds suit real teams, so the example policy will say plainly that its numbers are starting points and not validated findings.
+
+• The Definition will be re-read at the Refinement gate and either confirmed or changed through its change log.
+
+REFINEMENT CHANGE LOG
+
+• 2026-12-23: the first version of the Refinement, written to match the first version of the Architecture.
