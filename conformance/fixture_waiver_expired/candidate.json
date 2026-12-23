@@ -1,0 +1,42 @@
+{
+  "nodes": [
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          19,
+          154,
+          877,
+          3243,
+          7805,
+          12237,
+          12502,
+          8323,
+          3609,
+          1231
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "income",
+      "modality": "tabular",
+      "owner": "team_pricing",
+      "stage": "prod"
+    }
+  ],
+  "schema_name": "guard_node_set",
+  "schema_version": "1"
+}

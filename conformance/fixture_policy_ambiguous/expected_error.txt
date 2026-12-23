@@ -1,0 +1,1 @@
+{"error_kind":"policy_ambiguous","location":"policies/p_psi_second","message":"Two psi policies use the pattern income","remediation":"Remove or change one of the two policies"}

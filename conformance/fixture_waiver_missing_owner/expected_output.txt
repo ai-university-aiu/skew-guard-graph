@@ -1,0 +1,14 @@
+{
+  "problems": [
+    {
+      "error_kind": "waiver_invalid",
+      "location": "waivers/waiver_no_owner",
+      "message": "Waiver waiver_no_owner: the waiver has no owner",
+      "remediation": "Name an owner, set expires_at, and keep the life within maximum_waiver_days"
+    }
+  ],
+  "schema_name": "policy_validation_report",
+  "schema_version": "1",
+  "valid": false,
+  "warnings": []
+}

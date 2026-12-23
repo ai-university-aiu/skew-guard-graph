@@ -1,0 +1,40 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/error_report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "error_kind": {
+      "enum": [
+        "configuration_invalid",
+        "schema_invalid",
+        "location_unreadable",
+        "location_unwritable",
+        "sketch_incompatible",
+        "policy_invalid",
+        "policy_ambiguous",
+        "graph_cycle_detected",
+        "waiver_invalid",
+        "secret_missing",
+        "dispatch_failed",
+        "internal_fault"
+      ],
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "remediation": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "error_kind",
+    "message",
+    "location",
+    "remediation"
+  ],
+  "title": "error_report",
+  "type": "object"
+}

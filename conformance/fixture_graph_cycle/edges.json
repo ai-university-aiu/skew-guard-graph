@@ -1,0 +1,19 @@
+{
+  "edges": [
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "a@prod",
+      "target_node_identifier": "b@prod"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "b@prod",
+      "target_node_identifier": "c@prod"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "c@prod",
+      "target_node_identifier": "a@prod"
+    }
+  ]
+}

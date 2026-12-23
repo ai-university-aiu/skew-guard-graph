@@ -1,0 +1,13 @@
+{
+  "arguments": [
+    "blast_radius",
+    "--graph",
+    "{fixture}/graph.json",
+    "--feature",
+    "a",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 0,
+  "name": "fixture_blast_radius_diamond"
+}

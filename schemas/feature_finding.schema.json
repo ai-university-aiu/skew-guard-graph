@@ -1,0 +1,111 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/feature_finding.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "baseline_sample_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "baseline_stage": {
+      "oneOf": [
+        {
+          "enum": [
+            "train",
+            "eval",
+            "shadow",
+            "prod"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate_sample_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "candidate_stage": {
+      "oneOf": [
+        {
+          "enum": [
+            "train",
+            "eval",
+            "shadow",
+            "prod"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "fail_threshold": {
+      "type": "number"
+    },
+    "feature_identifier": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "ok",
+        "warn",
+        "fail",
+        "insufficient_data",
+        "waived",
+        "hash_mismatch"
+      ],
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string"
+    },
+    "node_health_score": {
+      "maximum": 100,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "observed_value": {
+      "type": "number"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "waiver_expired": {
+      "type": "boolean"
+    },
+    "waiver_identifier": {
+      "type": "string"
+    },
+    "warn_threshold": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "feature_identifier",
+    "metric",
+    "observed_value",
+    "warn_threshold",
+    "fail_threshold",
+    "baseline_sample_count",
+    "candidate_sample_count",
+    "explanation",
+    "level"
+  ],
+  "title": "feature_finding",
+  "type": "object"
+}

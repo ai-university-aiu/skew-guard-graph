@@ -1,0 +1,78 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-40eca213089dd4d2",
+      "blast_radius": [],
+      "deduplication_key": "40eca213089dd4d2de27d72a8b428372a3f3ff8cfb0e9786057c9be03139ce6f",
+      "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.4717226500110632,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "recommended_action": "page_owner",
+      "sample_count": 50000,
+      "severity": "critical",
+      "warn_threshold": 0.1
+    },
+    {
+      "alert_identifier": "alert-ce88248ad0b92920",
+      "blast_radius": [],
+      "deduplication_key": "ce88248ad0b929209f1440c48c9dede58de450f7e6177fc772db47be67760ebf",
+      "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples). A waiver for this feature and metric has expired, so renew or remove it.",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.4717226500110632,
+      "owner": "team_pricing",
+      "reason_code": "waiver_expired",
+      "recommended_action": "renew_or_remove_waiver",
+      "sample_count": 50000,
+      "severity": "warn",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "f0e9162c76f02a5a94e8b7b34fb34d9d7a296b4455819356f52193598716b275",
+  "candidate_digest": "dff4ea3c9b0b337921bbb0ec3299912f12eb23ff0b0c0e7f37cea578a0f1baec",
+  "exit_code": 1,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "fail",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 0.4717226500110632,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "waiver_expired": true,
+      "waiver_identifier": "waiver_income_psi_old",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 0.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "af8b70741fceafe8ba8c1d0f3268d2295c1bf6dd7e9e701676cd0ff2fb51177a",
+  "report_digest": "d22cac08706491e677ea826ebc0b8b97a77794cbb6f2dbccaaa84946169e8f77",
+  "report_identifier": "report-d22cac08706491e6",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "fail"
+}

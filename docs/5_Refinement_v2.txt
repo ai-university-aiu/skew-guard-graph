@@ -1,0 +1,176 @@
+5_Refinement_v2.txt
+Repository: skew-guard-graph - Version 2 - 2026-12-23
+
+REFINEMENT OF SKEW GUARD GRAPH
+
+This document records how the design was tested and refined while version 0.1.0 was built, and it reports what was really run.
+
+It replaces the plan of version one with results, and it keeps the same headings so the two can be compared.
+
+Terms are defined where they first appear.
+
+THE TEST-DRIVEN APPROACH AS IT WAS ACTUALLY FOLLOWED
+
+Test-Driven Development (TDD) is the practice of writing an automated test, then just enough code to pass it, then cleaning up.
+
+The Chicago School checks the resulting answer with real collaborating parts, and the London School tests a unit in isolation with hand-written fakes, where a fake is a stand-in for a part that cannot safely run in a test.
+
+Both schools were used, with Chicago for core calculation and London for the boundaries to storage, secrets, the network, and the clock.
+
+Honest note: the conformance expectation files were recorded from the program after the author inspected them, so they guard against change and do not by themselves prove the first answer was right.
+
+To reduce that risk, the metric values were checked a second time with independent Python arithmetic, and the hand-computed case of [10,10] against [20,0] gave psi 1.768367650811575, kl 0.5806312464403061, and l_inf 0.5, which the Rust tests assert.
+
+RESULTS OF THE FULL TEST RUN
+
+The command cargo test was run in full, with no part skipped, and every test passed.
+
+• 50 tests in 9 test files passed and 0 failed, with 0 tests in the library and binary units themselves.
+
+• Chicago style: 10 sketch and metric tests, 9 policy, waiver, gate, and health tests, 7 graph, blast radius, importer, shadow, simulation, digest, and time tests, 2 conformance replay tests, 5 command-line exit code tests, and 3 open-format tests.
+
+• London style: 8 tests using hand-written fakes for storage, secrets, the notifier, and the clock, plus 1 integration test that delivers to a real local receiver over the loopback address.
+
+• Property style: 5 property tests written with proptest, which generates many random inputs for each rule.
+
+• The conformance replay test re-runs 29 fixtures through the real program code in process and compares every output byte for byte, and it also runs twice to prove the digest is the same.
+
+• cargo clippy over all targets reports 0 warnings after fixes, and cargo build --release succeeds.
+
+• The English Readable Code checker reports 0 violations on every Rust file, no function is longer than 50 lines, and no file is longer than 500 lines.
+
+CHICAGO STYLE TESTS WHAT WAS BUILT
+
+• sketch and metric: smoothing, re-binning to new edges, mass outside the range going to the end bins, merge order independence, rejection of not-a-number and unsorted edges, categorical other_labels, zero baseline bins, empty and identical inputs.
+
+• policy and waiver: exact, prefix, and suffix matching, ambiguity, structural validation, and a waiver that expires at the exact current time counting as expired.
+
+• sample_guard and gate: either side thin gives insufficient_data and never a breach, and a value equal to a threshold counts as a breach.
+
+• gate findings: hash mismatch, one-sided features, and thin data in a whole findings list.
+
+• graph and blast_radius: cycle, duplicate, and dangling link refusal, and a diamond where each model appears once at its nearest distance.
+
+• shadow_diff and simulation: pair counts, disagreement share, exact edge movement for shift and scale, and refusal of a mistyped drift key.
+
+• output_format: the digest ignores identifiers and the tool version, keys are sorted, and SHA-256 of abc matches the published test vector.
+
+• importer: the CSV, Prometheus, and TensorFlow Data Validation samples give the same edges, counts, and totals as the native file.
+
+• not tested as separate unit tests: the DOT, SARIF, and Prometheus text renderers are covered through the conformance fixtures and the open-format tests only.
+
+LONDON STYLE TESTS WHAT WAS BUILT
+
+• dispatch: three attempts with pauses of 1000 and then 2000 milliseconds, success on the second attempt, a cooldown skip, a dry run that touches nothing, refusal of plain http to a non-loopback host, and the secret value never appearing in results.
+
+• history_store: appends in order, window lookup, last windows with an exclusion, and the alert memory used for cooldowns.
+
+• command_line: arguments reach the named storage locations, the report is written once, and the gate exit code is applied.
+
+• core purity: a test scans the core modules and fails the build if one mentions an adapter, a vendor name, the file system, the environment, the network, or the system clock.
+
+• not tested: a slow webhook that must time out, and a mock of the interval timer, because no timer loop was built.
+
+PROPERTY TESTS
+
+• psi and kl_div are never negative and are zero for identical inputs.
+
+• psi is symmetric on identical edges.
+
+• l_inf and null_rate stay between zero and one.
+
+• merging histograms in any order gives the same counts.
+
+• adding an unrelated feature never changes another feature's blast radius.
+
+THE CONFORMANCE TEST SUITE AS BUILT
+
+The suite lives in the conformance folder, and each fixture has a case file with its arguments, its expected exit code, its inputs, and the recorded expected output and error text.
+
+• All 29 planned fixture names exist, and the importer set fixture runs its CSV case through the command line while the Prometheus and TensorFlow samples are checked by the importer test.
+
+• The suite passes in full on the open source local path only.
+
+• The fixture named for a quarter of a standard deviation shift was kept, but a measured result changed the plan, as described in the next section.
+
+WHAT THE BUILD CHANGED IN THE PLAN
+
+• A shift of plus 0.25 standard deviations gives psi 0.0638 and the verdict pass, because psi grows roughly with the square of the shift, so with a warn limit of 0.1 and a fail limit of 0.25 a quarter shift is below both limits.
+
+• A shift of plus 1.0 gives psi 0.9592 and the verdict fail, so the drill demonstration now uses plus 1.0 when it expects a fail.
+
+• The graph cycle check first compared every link with every node and took 4.35 seconds on 10000 nodes and 50000 links, and a linked list of outgoing links made it 0.32 seconds, so the measured fix was kept.
+
+• The Pseudocode of version one was not re-versioned because the algorithms are unchanged in meaning, and the following additions are small and recorded here instead.
+
+DESIGN DECISIONS MADE DURING THE BUILD FOR THE OWNER TO REVIEW
+
+• Exit codes: secret_missing, location_unreadable, and location_unwritable give exit code 3, dispatch_failed gives 4, internal_fault gives 5, and every other error gives 2.
+
+• The transform hash rule applies if any matched metric policy for the feature has require_equal, and the default is require_equal.
+
+• A feature with no matching policy gets a policy_missing finding at the level named by unmatched_feature_level, which defaults to warn, and ignore gives no finding.
+
+• A feature on one side only gets a feature_presence finding, which is fail when missing in the candidate and warn when new in the candidate.
+
+• Only the first insufficient_data finding is kept for each feature, and a finding at the ok level carries the reason none.
+
+• A waiver longer than maximum_waiver_days is treated as expired at the gate, and validate_policy reports it as waiver_invalid, while a waiver with no owner or no expiry is an error at the gate with exit code 2.
+
+• Blast radius follows feeds_feature links and consumed_by_model links, and hop_distance equals the feeding hops plus one, with each model once, sorted by hop and then by name.
+
+• The simulate command exits 0 unless the expected verdict is given and differs, and then it exits 1.
+
+• The report digest leaves out the report identifier, alert identifier, tool version, creation time, platform label, the digest itself, and the delivery results, and the output contains no timestamps unless the caller supplies a time.
+
+• The text, Prometheus, and DOT output formats exist in addition to JSON and SARIF.
+
+• The webhook delivery requires https except for loopback addresses, tries three times with the pauses above, and never echoes the address in an error.
+
+• The PagerDuty route uses its routing key as the secret with the fixed address of its public events endpoint, and the github_checks channel has no token support.
+
+• Input files are checked by a schema name and version header plus typed parsing, and full JSON Schema validation is not run inside the program, although the published schemas are checked by a test when Python with the jsonschema package is installed.
+
+EDGE CASES AND THEIR STATE
+
+• Done and tested: empty and one-bin histograms, zero baseline bins, not-a-number rejection, different edges, a range wholly outside, a feature on one side only, a categorical label missing on one side, a threshold equal to the value, a waiver expiring at the exact current time, and a feature that no model reads.
+
+• Done and tested through the history test: a window is recorded once, and a repeated evaluation adds no second line.
+
+• Not tested: a webhook that answers slowly, and a rolling baseline with fewer windows than the window count in rolling-only mode.
+
+MEASURED PERFORMANCE
+
+All figures come from one machine, a Linux x86_64 laptop with a 12th Generation Intel Core i7-12700H and Rust 1.96.0, from the release build, and each was run once.
+
+• check on 1000 features with 100 bins and all four metrics took 0.12 seconds and 27.8 megabytes of memory.
+
+• check on 10000 features took 1.13 seconds and 218.7 megabytes.
+
+• build_graph on 10000 nodes and 50000 links took 0.32 seconds, and blast_radius on that graph took 0.11 seconds.
+
+• These are single runs and not a benchmark study, and the targets of the Specification were not formally compared.
+
+KNOWN RISKS THAT REMAIN
+
+• The cloud adapters do not exist, so the portability promise is untested on every cloud.
+
+• The expected outputs are recorded from the program, so a shared mistake in understanding a rule would be repeated in both.
+
+• Input files up to 256 mebibytes are read whole into memory.
+
+• Local file paths are not restricted to a folder, so a caller who controls the arguments can read any file the user can read.
+
+GATE CHECKLIST FOR VERSION 0.1.0
+
+• Done: core library, command-line program, JSON output, 15 published JSON Schemas, local file storage, conformance suite, and tests in both schools.
+
+• Done: release build, clippy clean, English Readable Code checker clean.
+
+• Not done: cloud adapters, secret stores beyond environment and file, the serve command, thin libraries for other languages, four-platform testing, and the security review.
+
+REFINEMENT CHANGE LOG
+
+• 2026-12-23: version one, the plan.
+
+• 2026-12-23: version two, the plan replaced by the measured results of the first build.

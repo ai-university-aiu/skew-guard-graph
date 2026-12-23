@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "dispatch",
+    "--report",
+    "{fixture}/report.json",
+    "--policy",
+    "{fixture}/policy.json",
+    "--dry-run",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 0,
+  "name": "fixture_dispatch_dry_run"
+}

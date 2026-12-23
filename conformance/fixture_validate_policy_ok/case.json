@@ -1,0 +1,13 @@
+{
+  "arguments": [
+    "validate_policy",
+    "--policy",
+    "{fixture}/policy.json",
+    "--graph",
+    "{fixture}/graph.json",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 0,
+  "name": "fixture_validate_policy_ok"
+}

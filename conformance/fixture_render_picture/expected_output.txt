@@ -1,0 +1,14 @@
+digraph skew_guard_graph {
+  "income@prod" [style=filled, fillcolor=lightgrey];
+  "income@train" [style=filled, fillcolor=lightgrey];
+  "income_bucket@prod" [style=filled, fillcolor=lightgrey];
+  "income_bucket@train" [style=filled, fillcolor=lightgrey];
+  "model_churn" [shape=box];
+  "model_credit" [shape=box];
+  "model_offer" [shape=box];
+  "income@prod" -> "income_bucket@prod" [color=black, label="FeedsFeature"];
+  "income@prod" -> "model_credit" [color=black, label="ConsumedByModel"];
+  "income@train" -> "income_bucket@train" [color=black, label="FeedsFeature"];
+  "income_bucket@prod" -> "model_churn" [color=black, label="ConsumedByModel"];
+  "income_bucket@prod" -> "model_offer" [color=black, label="ConsumedByModel"];
+}

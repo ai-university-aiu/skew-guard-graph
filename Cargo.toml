@@ -1,0 +1,24 @@
+[package]
+name = "skew_guard_graph"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Scores feature health on a graph and gates releases on drift past a written policy"
+
+[lib]
+name = "skew_guard_graph"
+path = "src/lib.rs"
+
+[[bin]]
+name = "skew_guard_graph"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+clap = { version = "4", features = ["derive"] }
+ureq = "2"
+
+[dev-dependencies]
+proptest = "1"

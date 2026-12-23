@@ -1,0 +1,64 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/shadow_observation_batch.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "batch_identifier": {
+      "type": "string"
+    },
+    "candidate_identifier": {
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "properties": {
+          "candidate_value": {},
+          "feature_identifier": {
+            "type": "string"
+          },
+          "modality": {
+            "enum": [
+              "tabular",
+              "text",
+              "audio",
+              "image",
+              "video",
+              "multimodal"
+            ],
+            "type": "string"
+          },
+          "observed_at": {
+            "type": "string"
+          },
+          "production_value": {},
+          "request_identifier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_identifier",
+          "feature_identifier",
+          "modality",
+          "production_value",
+          "candidate_value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "shadow_observation_batch"
+    },
+    "schema_version": {
+      "const": "1"
+    }
+  },
+  "required": [
+    "schema_name",
+    "schema_version",
+    "batch_identifier",
+    "candidate_identifier",
+    "observations"
+  ],
+  "title": "shadow_observation_batch",
+  "type": "object"
+}

@@ -1,0 +1,400 @@
+{
+  "edges": [
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "a@train",
+      "target_node_identifier": "b@train"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "a@train",
+      "target_node_identifier": "c@train"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "b@train",
+      "target_node_identifier": "d@train"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "c@train",
+      "target_node_identifier": "d@train"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "a@prod",
+      "target_node_identifier": "b@prod"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "a@prod",
+      "target_node_identifier": "c@prod"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "b@prod",
+      "target_node_identifier": "d@prod"
+    },
+    {
+      "relation": "feeds_feature",
+      "source_node_identifier": "c@prod",
+      "target_node_identifier": "d@prod"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "d@prod",
+      "target_node_identifier": "model_one"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "a@prod",
+      "target_node_identifier": "model_two"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "b@prod",
+      "target_node_identifier": "model_three"
+    },
+    {
+      "relation": "consumed_by_model",
+      "source_node_identifier": "c@prod",
+      "target_node_identifier": "model_three"
+    }
+  ],
+  "graph_identifier": "diamond",
+  "models": [
+    {
+      "consumed_feature_identifiers": [
+        "d"
+      ],
+      "criticality": "high",
+      "model_identifier": "model_one",
+      "owner": "team_ranking"
+    },
+    {
+      "consumed_feature_identifiers": [
+        "a"
+      ],
+      "criticality": "low",
+      "model_identifier": "model_two",
+      "owner": "team_ranking"
+    },
+    {
+      "consumed_feature_identifiers": [
+        "b",
+        "c"
+      ],
+      "criticality": "medium",
+      "model_identifier": "model_three",
+      "owner": "team_ranking"
+    }
+  ],
+  "nodes": [
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "a",
+      "modality": "tabular",
+      "node_identifier": "a@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "a",
+      "modality": "tabular",
+      "node_identifier": "a@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "b",
+      "modality": "tabular",
+      "node_identifier": "b@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "b",
+      "modality": "tabular",
+      "node_identifier": "b@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "c",
+      "modality": "tabular",
+      "node_identifier": "c@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "c",
+      "modality": "tabular",
+      "node_identifier": "c@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "d",
+      "modality": "tabular",
+      "node_identifier": "d@train",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "train"
+    },
+    {
+      "distribution_sketch": {
+        "bin_counts": [
+          192,
+          946,
+          3423,
+          8064,
+          12375,
+          12375,
+          8064,
+          3423,
+          946,
+          192
+        ],
+        "bin_edges": [
+          0.0,
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0,
+          90.0,
+          100.0
+        ],
+        "null_count": 0,
+        "sketch_kind": "numeric_histogram",
+        "total_count": 50000
+      },
+      "feature_identifier": "d",
+      "modality": "tabular",
+      "node_identifier": "d@prod",
+      "owner": "team_pricing",
+      "sample_count": 50000,
+      "stage": "prod"
+    }
+  ],
+  "schema_name": "guard_graph",
+  "schema_version": "1"
+}

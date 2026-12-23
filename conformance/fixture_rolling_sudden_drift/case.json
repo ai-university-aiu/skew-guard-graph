@@ -1,0 +1,17 @@
+{
+  "arguments": [
+    "evaluate",
+    "--graph",
+    "{fixture}/graph.json",
+    "--window-location",
+    "{fixture}/window.json",
+    "--policy",
+    "{fixture}/policy.json",
+    "--history",
+    "{fixture}/history",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 1,
+  "name": "fixture_rolling_sudden_drift"
+}

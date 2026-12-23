@@ -1,0 +1,56 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-28ff65480d27b563",
+      "blast_radius": [],
+      "deduplication_key": "28ff65480d27b5635bb29070cf6abbff158b4314314c9948966eb873f2a16369",
+      "explanation": "Feature income has kl_div 0.1203, which is at or above the fail limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.1,
+      "feature_identifier": "income",
+      "metric": "kl_div",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.12033413484888718,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "recommended_action": "page_owner",
+      "sample_count": 50000,
+      "severity": "critical",
+      "warn_threshold": 0.05
+    }
+  ],
+  "baseline_digest": "f0e9162c76f02a5a94e8b7b34fb34d9d7a296b4455819356f52193598716b275",
+  "candidate_digest": "ee9c53f37ca352a1f81587ae17700c9b974d9b052cf2d70a2bce8fcbe3ec45be",
+  "exit_code": 1,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has kl_div 0.1203, which is at or above the fail limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.1,
+      "feature_identifier": "income",
+      "level": "fail",
+      "metric": "kl_div",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 0.12033413484888718,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "warn_threshold": 0.05
+    }
+  ],
+  "graph_health_score": 0.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "45f3730ec66c8b7394531403cd18d7d0b82eeeaeff0cfcf51cd833674759c58f",
+  "report_digest": "14d2123566cd08629773da32b9349fa19fdc194ec33c53175f638b8e4cc55cfd",
+  "report_identifier": "report-14d2123566cd0862",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "fail"
+}

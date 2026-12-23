@@ -1,0 +1,63 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-d48aeb3acebee343",
+      "blast_radius": [
+        {
+          "criticality": "high",
+          "hop_distance": 1,
+          "model_identifier": "model_credit",
+          "owner": "team_ranking"
+        }
+      ],
+      "deduplication_key": "d48aeb3acebee34356150cb2ff3ba1b97c3e0d4753419523ab506515976d211f",
+      "explanation": "Feature income has psi 1.3817, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 1.3817461731789875,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "recommended_action": "page_owner",
+      "sample_count": 50000,
+      "severity": "critical",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "a3909e5caa6eb50bb36f66b6aa48b458487b7836330582435cb5a2f18ead3131",
+  "candidate_digest": "4f25778d16491f2182afc48a4fdafc6c3d1463e83b7f3aa39f2f8305ce736710",
+  "exit_code": 1,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 1.3817, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "fail",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 1.3817461731789875,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 0.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "d5d37388704038f5c76685830b033bb55a89c39de70c1db6f847b06a707a0580",
+  "report_digest": "a5a3aeafa96a7ed37b6c010909f78697ad33d08ec4f30a9ab26c46bf96797a02",
+  "report_identifier": "report-a5a3aeafa96a7ed3",
+  "report_kind": "runtime_evaluation",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "fail"
+}

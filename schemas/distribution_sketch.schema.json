@@ -1,0 +1,82 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/distribution_sketch.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "bin_counts": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "bin_edges": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "category_counts": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "category_labels": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "distinct_precision": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "distinct_registers": {
+      "type": "string"
+    },
+    "maximum": {
+      "type": "number"
+    },
+    "minimum": {
+      "type": "number"
+    },
+    "null_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "quantile_levels": {
+      "items": {
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "quantile_values": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "sketch_kind": {
+      "enum": [
+        "numeric_histogram",
+        "categorical_counts",
+        "quantile_summary",
+        "distinct_count"
+      ],
+      "type": "string"
+    },
+    "total_count": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "sketch_kind",
+    "total_count"
+  ],
+  "title": "distribution_sketch",
+  "type": "object"
+}

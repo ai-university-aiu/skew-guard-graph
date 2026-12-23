@@ -1,0 +1,45 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/alert_route.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "channel": {
+      "enum": [
+        "slack",
+        "pagerduty",
+        "github_checks",
+        "webhook"
+      ],
+      "type": "string"
+    },
+    "cooldown_seconds": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "destination_reference": {
+      "pattern": "^(environment:|file:|google-secret-manager://|aws-secrets-manager://|azure-key-vault://)",
+      "type": "string"
+    },
+    "minimum_severity": {
+      "enum": [
+        "info",
+        "warn",
+        "critical"
+      ],
+      "type": "string"
+    },
+    "owner_filter": {
+      "type": "string"
+    },
+    "route_identifier": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "route_identifier",
+    "channel",
+    "minimum_severity",
+    "destination_reference"
+  ],
+  "title": "alert_route",
+  "type": "object"
+}

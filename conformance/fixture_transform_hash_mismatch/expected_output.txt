@@ -1,0 +1,73 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-5488b9f00768a0d2",
+      "blast_radius": [],
+      "deduplication_key": "5488b9f00768a0d2f571d886ec078d20ac1a740a8de86db6228b79344506f8c5",
+      "explanation": "Feature income changed its transform hash from hash_a1 to hash_b2, so the transform that produced it is not the one used in training.",
+      "fail_threshold": 1.0,
+      "feature_identifier": "income",
+      "metric": "transform_hash",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 1.0,
+      "owner": "team_pricing",
+      "reason_code": "transform_hash_mismatch",
+      "recommended_action": "halt_promotion",
+      "sample_count": 50000,
+      "severity": "critical",
+      "warn_threshold": 0.0
+    }
+  ],
+  "baseline_digest": "eddb746a333d635fad7886532527547698dd8c59474503723dc7db6c6106f632",
+  "candidate_digest": "12478b423e434a6e8272b22e6400aba52c256bc3bdd329c4f8b851eed209a56e",
+  "exit_code": 1,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income changed its transform hash from hash_a1 to hash_b2, so the transform that produced it is not the one used in training.",
+      "fail_threshold": 1.0,
+      "feature_identifier": "income",
+      "level": "hash_mismatch",
+      "metric": "transform_hash",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 1.0,
+      "owner": "team_pricing",
+      "reason_code": "transform_hash_mismatch",
+      "warn_threshold": 0.0
+    },
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 0.0000, which is below the warn limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "ok",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 0,
+      "observed_value": 0.0,
+      "owner": "team_pricing",
+      "reason_code": "none",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 0.0,
+  "minimum_node_health_score": 0,
+  "policy_digest": "11fca30a7d7b4f65e5901e218b597d9f653ab40cbcc23488f8e64395b5bac480",
+  "report_digest": "978e384d779f961029bfd4f3282b78f5696774a9a7570ab43dc48c68cea6034f",
+  "report_identifier": "report-978e384d779f9610",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "fail"
+}

@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "affected_models": [
+        {
+          "criticality": "low",
+          "hop_distance": 2,
+          "model_identifier": "model_mid",
+          "owner": "team_ranking"
+        },
+        {
+          "criticality": "high",
+          "hop_distance": 4,
+          "model_identifier": "model_end",
+          "owner": "team_ranking"
+        }
+      ],
+      "feature_identifier": "raw"
+    },
+    {
+      "affected_models": [
+        {
+          "criticality": "high",
+          "hop_distance": 1,
+          "model_identifier": "model_end",
+          "owner": "team_ranking"
+        }
+      ],
+      "feature_identifier": "final"
+    }
+  ],
+  "schema_name": "blast_radius_result",
+  "schema_version": "1"
+}

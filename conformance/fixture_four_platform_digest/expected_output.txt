@@ -1,0 +1,75 @@
+{
+  "alerts": [
+    {
+      "alert_identifier": "alert-e0deabfc04e39875",
+      "blast_radius": [
+        {
+          "criticality": "high",
+          "hop_distance": 1,
+          "model_identifier": "model_credit",
+          "owner": "team_ranking"
+        },
+        {
+          "criticality": "low",
+          "hop_distance": 2,
+          "model_identifier": "model_churn",
+          "owner": "team_ranking"
+        },
+        {
+          "criticality": "medium",
+          "hop_distance": 2,
+          "model_identifier": "model_offer",
+          "owner": "team_ranking"
+        }
+      ],
+      "deduplication_key": "e0deabfc04e39875ef201cb7bea4c2689862a90ccc88fb438b122fa9a7440d85",
+      "explanation": "Feature income has psi 0.1541, which is at or above the warn limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "metric": "psi",
+      "node_pair": {
+        "baseline_node_identifier": "income@train",
+        "candidate_node_identifier": "income@prod"
+      },
+      "observed_value": 0.1540974998470311,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "recommended_action": "review_before_promotion",
+      "sample_count": 50000,
+      "severity": "warn",
+      "warn_threshold": 0.1
+    }
+  ],
+  "baseline_digest": "f0e9162c76f02a5a94e8b7b34fb34d9d7a296b4455819356f52193598716b275",
+  "candidate_digest": "3a275cdd5790128477bbe099bc4ea15146f4b49ea7bbdf6e27a567159f2255f6",
+  "exit_code": 0,
+  "findings": [
+    {
+      "baseline_sample_count": 50000,
+      "baseline_stage": "train",
+      "candidate_sample_count": 50000,
+      "candidate_stage": "prod",
+      "explanation": "Feature income has psi 0.1541, which is at or above the warn limit of 0.1000 (baseline 50000 samples, candidate 50000 samples).",
+      "fail_threshold": 0.25,
+      "feature_identifier": "income",
+      "level": "warn",
+      "metric": "psi",
+      "modality": "tabular",
+      "node_health_score": 38,
+      "observed_value": 0.1540974998470311,
+      "owner": "team_pricing",
+      "reason_code": "threshold_breach",
+      "warn_threshold": 0.1
+    }
+  ],
+  "graph_health_score": 38.0,
+  "minimum_node_health_score": 38,
+  "policy_digest": "11fca30a7d7b4f65e5901e218b597d9f653ab40cbcc23488f8e64395b5bac480",
+  "report_digest": "bf9463cb62c4587b42ce3bae6e61a58d85c6a35df60f525e79f386aa25a4178e",
+  "report_identifier": "report-bf9463cb62c4587b",
+  "report_kind": "pre_promotion",
+  "schema_name": "guard_report",
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "verdict": "warn"
+}

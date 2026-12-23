@@ -1,0 +1,32 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/model_reference.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "consumed_feature_identifiers": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "criticality": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string"
+    },
+    "model_identifier": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_identifier",
+    "criticality"
+  ],
+  "title": "model_reference",
+  "type": "object"
+}

@@ -1,0 +1,164 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/guard_node_set.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "nodes": {
+      "items": {
+        "properties": {
+          "distribution_sketch": {
+            "properties": {
+              "bin_counts": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "bin_edges": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "category_counts": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "category_labels": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "distinct_precision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "distinct_registers": {
+                "type": "string"
+              },
+              "maximum": {
+                "type": "number"
+              },
+              "minimum": {
+                "type": "number"
+              },
+              "null_count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "quantile_levels": {
+                "items": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "quantile_values": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sketch_kind": {
+                "enum": [
+                  "numeric_histogram",
+                  "categorical_counts",
+                  "quantile_summary",
+                  "distinct_count"
+                ],
+                "type": "string"
+              },
+              "total_count": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sketch_kind",
+              "total_count"
+            ],
+            "type": "object"
+          },
+          "feature_identifier": {
+            "type": "string"
+          },
+          "health_score": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "modality": {
+            "enum": [
+              "tabular",
+              "text",
+              "audio",
+              "image",
+              "video",
+              "multimodal"
+            ],
+            "type": "string"
+          },
+          "node_identifier": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "sample_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "slice_identifier": {
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "train",
+              "eval",
+              "shadow",
+              "prod"
+            ],
+            "type": "string"
+          },
+          "transform_hash": {
+            "type": "string"
+          },
+          "window_end": {
+            "type": "string"
+          },
+          "window_start": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature_identifier",
+          "stage",
+          "distribution_sketch"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "guard_node_set"
+    },
+    "schema_version": {
+      "const": "1"
+    }
+  },
+  "required": [
+    "schema_name",
+    "schema_version",
+    "nodes"
+  ],
+  "title": "guard_node_set",
+  "type": "object"
+}

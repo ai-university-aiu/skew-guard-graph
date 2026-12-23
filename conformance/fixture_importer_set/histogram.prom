@@ -1,0 +1,13 @@
+# TYPE income histogram
+income_bucket{le="0.0"} 0
+income_bucket{le="10.0"} 192
+income_bucket{le="20.0"} 1138
+income_bucket{le="30.0"} 4561
+income_bucket{le="40.0"} 12625
+income_bucket{le="50.0"} 25000
+income_bucket{le="60.0"} 37375
+income_bucket{le="70.0"} 45439
+income_bucket{le="80.0"} 48862
+income_bucket{le="90.0"} 49808
+income_bucket{le="100.0"} 50000
+income_bucket{le="+Inf"} 50000

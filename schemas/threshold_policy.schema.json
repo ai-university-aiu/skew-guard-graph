@@ -1,0 +1,61 @@
+{
+  "$id": "https://github.com/ai-university-aiu/skew-guard-graph/schemas/threshold_policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "baseline_mode": {
+      "enum": [
+        "fixed_training",
+        "rolling",
+        "both"
+      ],
+      "type": "string"
+    },
+    "fail_threshold": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "feature_pattern": {
+      "type": "string"
+    },
+    "hash_rule": {
+      "enum": [
+        "require_equal",
+        "ignore"
+      ],
+      "type": "string"
+    },
+    "metric": {
+      "enum": [
+        "psi",
+        "l_inf",
+        "kl_div",
+        "null_rate"
+      ],
+      "type": "string"
+    },
+    "min_sample_size": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "policy_identifier": {
+      "type": "string"
+    },
+    "rolling_window_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "warn_threshold": {
+      "minimum": 0,
+      "type": "number"
+    }
+  },
+  "required": [
+    "policy_identifier",
+    "feature_pattern",
+    "metric",
+    "warn_threshold",
+    "fail_threshold"
+  ],
+  "title": "threshold_policy",
+  "type": "object"
+}
