@@ -44,12 +44,12 @@ fn unreadable_locations_and_unbuilt_adapters_exit_three_with_a_short_message() {
     assert_eq!((code, out.is_empty()), (3, true));
     // Check one short JSON line and no stack trace - Purpose: Match the error rules
     assert!(err.contains("location_unreadable") && !err.contains("panicked") && err.lines().count() == 1);
-    // Create the outcome of writing to a cloud location - Purpose: Check the honest refusal
-    let (code, _, err) = run(&["schema", "--out", "s3://bucket/x.json"]);
+    // Create the outcome of writing to a cloud location, using a form with no bucket when the adapter is built so that no network call can happen - Purpose: Check the honest refusal
+    let (code, _, err) = run(&["schema", "--out", if cfg!(feature = "amazon_web_services") { "s3://" } else { "s3://bucket/x.json" }]);
     // Check exit three - Purpose: Never pretend a cloud adapter exists
     assert_eq!(code, 3);
-    // Check the message says so plainly - Purpose: Be honest
-    assert!(err.contains("NOT BUILT"));
+    // Check the message says so plainly when the adapter is not built - Purpose: Be honest
+    assert_eq!(err.contains("NOT BUILT"), !cfg!(feature = "amazon_web_services"));
     // Check serve exits three because it is not built - Purpose: Match the Specification
     assert_eq!(run(&["serve", "--listen", "127.0.0.1:0"]).0, 3);
 }

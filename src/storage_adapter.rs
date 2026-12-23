@@ -30,7 +30,7 @@ pub fn storage_adapter_local_path(location: &str) -> GuardResult<&str> {
         // Conditional block: If the location uses that scheme then perform the following actions - Purpose: Refuse it honestly
         if location.starts_with(scheme) {
             // Return a location_unreadable error - Purpose: Never pretend a cloud adapter exists
-            return Err(error_model_new(ErrorKind::LocationUnreadable, &format!("The {} adapter is NOT BUILT in version 0.1.0", scheme), location, "Copy the files to a local path or build the adapter for that platform"));
+            return Err(error_model_new(ErrorKind::LocationUnreadable, &format!("The {} adapter is NOT BUILT in this build; it needs the matching cargo feature (google_cloud, amazon_web_services or microsoft_azure)", scheme), location, "Copy the files to a local path or build with the feature flag for that platform"));
         }
     }
     // Return the path without a file: prefix - Purpose: Give the plain path to the file system

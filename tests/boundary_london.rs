@@ -268,7 +268,7 @@ fn core_modules_never_import_adapters_vendor_code_or_the_clock() {
     // Create the list of core module names - Purpose: Scan each
     let core = ["data_model", "schema_registry", "sketch", "metric", "policy", "policy_model", "waiver", "sample_guard", "pre_promotion_gate", "health_score", "graph", "blast_radius", "shadow_diff", "simulation", "alert", "guard_report", "report_model", "output_format", "sarif_format", "dot_format", "time_stamp", "error_model"];
     // Create the list of forbidden names - Purpose: Keep the core pure
-    let forbidden = ["storage_adapter", "secret_adapter", "notification_adapter", "clock_adapter", "history_store", "ureq", "std::fs", "std::env", "std::net", "SystemTime", "aws_", "google_", "azure_"];
+    let forbidden = ["storage_adapter", "secret_adapter", "notification_adapter", "clock_adapter", "history_store", "ureq", "std::fs", "std::env", "std::net", "SystemTime", "aws_", "google_", "azure_", "cloud_storage", "platform_storage", "platform_google_cloud", "platform_amazon_web_services", "platform_microsoft_azure", "object_store"];
     // Loop block: For each core module - Purpose: Scan its source
     for name in core {
         // Read the source - Purpose: Look inside
@@ -280,6 +280,10 @@ fn core_modules_never_import_adapters_vendor_code_or_the_clock() {
     }
     // Read the manifest - Purpose: Check the dependencies
     let manifest = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    // Create the lines of the dependencies section only - Purpose: Ignore feature names, which are not dependencies
+    let dependencies: Vec<&str> = manifest.split("[dependencies]").nth(1).unwrap().split("\n[").next().unwrap().lines().filter(|line| line.contains('=')).collect();
     // Check that no vendor SDK is a dependency - Purpose: Match the Specification
-    assert!(!manifest.contains("aws-") && !manifest.contains("google-") && !manifest.contains("azure"));
+    assert!(dependencies.iter().all(|line| !line.starts_with("aws-") && !line.starts_with("google-") && !line.starts_with("azure")));
+    // Check that the one cloud library and its helpers are optional, so the default build gains none of them - Purpose: Keep the default build free of cloud dependencies
+    assert!(["object_store", "tokio", "futures"].iter().all(|name| dependencies.iter().any(|line| line.starts_with(name) && line.contains("optional = true"))));
 }

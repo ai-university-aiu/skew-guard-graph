@@ -14,8 +14,8 @@ use crate::error_model::{error_model_exit_code, error_model_to_line, GuardResult
 use crate::notification_adapter::HttpNotifier;
 // Import the local secrets - Purpose: Resolve environment and file references
 use crate::secret_adapter::LocalSecrets;
-// Import the local storage - Purpose: Read and write files
-use crate::storage_adapter::LocalStorage;
+// Import the storage router - Purpose: Read and write local files and the cloud locations that are built
+use crate::platform_storage::platform_storage_new;
 // Import the parser trait - Purpose: Read the command line
 use clap::Parser;
 
@@ -84,8 +84,8 @@ pub fn command_line_execute(arguments: Vec<String>) -> Outcome {
         // If not then return code two with the first line of the message, or help text with code zero - Purpose: Keep errors short
         Err(error) => return Outcome { exit_code: if error.use_stderr() { 2 } else { 0 }, standard_output: if error.use_stderr() { String::new() } else { error.to_string() }, standard_error: if error.use_stderr() { format!("{}\n", error.to_string().lines().next().unwrap_or("")) } else { String::new() } },
     };
-    // Create the real adapters - Purpose: Use the open source path
-    let (storage, secrets, notifier, clock) = (LocalStorage, LocalSecrets, HttpNotifier, SystemClock);
+    // Create the real adapters - Purpose: Use the open source path, plus any cloud adapters this build includes
+    let (storage, secrets, notifier, clock) = (platform_storage_new(), LocalSecrets, HttpNotifier, SystemClock);
     // Return the outcome of the run - Purpose: Hand it to main
     command_line_run(&cli, &Services { storage: &storage, secrets: &secrets, notifier: &notifier, clock: &clock })
 }
