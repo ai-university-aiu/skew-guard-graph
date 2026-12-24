@@ -1,5 +1,5 @@
 // Compile this file only when a cloud feature is on - Purpose: Keep the default test run free of cloud code
-#![cfg(feature = "cloud_common")]
+#![cfg(feature = "cloud_storage")]
 
 // Import the parser trait - Purpose: Build command lines in tests
 use clap::Parser;

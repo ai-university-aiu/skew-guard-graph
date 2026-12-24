@@ -10,7 +10,7 @@ pub struct PlatformStorage {
     // Declare the field local - Purpose: Serve plain paths and refuse unbuilt cloud schemes
     local: LocalStorage,
     // Declare the field cloud - Purpose: Hold the cloud adapter, created on first use so default runs never touch it
-    #[cfg(feature = "cloud_common")]
+    #[cfg(feature = "cloud_storage")]
     // Declare the field cloud as a lazily created adapter result - Purpose: Create the cloud adapter only when a cloud location is used
     cloud: std::sync::OnceLock<GuardResult<crate::cloud_storage::CloudStorage>>,
 }
@@ -18,7 +18,7 @@ pub struct PlatformStorage {
 // Define a function called platform_storage_new - Purpose: Create the router the command line uses
 pub fn platform_storage_new() -> PlatformStorage {
     // Return the router with an empty cloud slot - Purpose: Start without any cloud work
-    PlatformStorage { local: LocalStorage, #[cfg(feature = "cloud_common")] cloud: std::sync::OnceLock::new() }
+    PlatformStorage { local: LocalStorage, #[cfg(feature = "cloud_storage")] cloud: std::sync::OnceLock::new() }
 }
 
 // Define a function called platform_storage_is_built with a platform - Purpose: Say whether this build includes the platform's adapter
@@ -37,7 +37,7 @@ pub fn platform_storage_is_built(platform: Platform) -> bool {
 }
 
 // Compile the next function only when a cloud feature is on - Purpose: Keep the default build free of cloud code
-#[cfg(feature = "cloud_common")]
+#[cfg(feature = "cloud_storage")]
 // Define a function called platform_storage_build_client with a location - Purpose: Pick the platform adapter for a built feature
 fn platform_storage_build_client(location: &crate::location::Location) -> GuardResult<std::sync::Arc<dyn object_store::ObjectStore>> {
     // Conditional block: Choose by platform - Purpose: Each platform has its own adapter file
@@ -68,11 +68,11 @@ impl PlatformStorage {
         // Conditional block: If the platform is not built then use the local adapter, which refuses honestly - Purpose: Keep the NOT BUILT answer in the default build
         if !platform_storage_is_built(platform) || platform == Platform::Local { return None; }
         // Return the cloud adapter or its creation error - Purpose: Serve the location
-        #[cfg(feature = "cloud_common")]
+        #[cfg(feature = "cloud_storage")]
         // Return the cloud adapter or its creation error - Purpose: Serve cloud locations when a cloud feature is built
         return Some(self.cloud.get_or_init(|| crate::cloud_storage::cloud_storage_new(Box::new(platform_storage_build_client))).as_ref().map(|adapter| adapter as &dyn StorageAdapter).map_err(|error| error.clone()));
         // Return nothing when no cloud feature exists - Purpose: Keep the default build free of cloud code
-        #[cfg(not(feature = "cloud_common"))]
+        #[cfg(not(feature = "cloud_storage"))]
         // Return nothing - Purpose: Keep the default build free of cloud code
         None
     }

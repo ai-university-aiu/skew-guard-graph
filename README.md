@@ -32,7 +32,7 @@ Version 0.1.0 is working, tested Rust code: a library and a command-line program
 - Secret stores other than `environment:NAME` and `file:PATH`, the WhyLogs and Evidently importers, warehouse history stores, and the interval timer.
 - A security review, a release, or a published crate.
 
-The threshold values in the fixtures are starting points, not validated findings. See the [Completion](docs/6_Completion_v5.txt) for the full honest status.
+The threshold values in the fixtures are starting points, not validated findings. See the [Completion](docs/6_Completion_v6.txt) for the full honest status.
 
 ### Compatibility matrix
 
@@ -138,6 +138,7 @@ Commands: `build_graph`, `check`, `shadow_diff`, `evaluate`, `blast_radius`, `si
 ## Change log
 
 - **0.1.0, Google write tests:** 5 more tests (`tests/emulator_google_testbench.rs`, `tests/emulator_google_testbench_limits.rs`) test the Google adapter write against the storage-testbench with its limits recorded; real Google remains untested.
+- **0.1.0, feature rename:** the shared base cargo feature that the three provider features switch on is now called `cloud_storage` (it was `cloud_common`); the provider feature names are unchanged and the default build still has no cloud dependency.
 - **0.1.0, emulator tests:** 16 integration tests (`tests/emulator_storage.rs`) run the three cloud adapters against moto, fake-gcs-server, and Azurite when `EMULATOR_TESTS=1`; the Google adapter now honours the standard `STORAGE_EMULATOR_HOST` setting. Real clouds remain untested.
 - **0.1.0, cloud storage adapters:** optional features `google_cloud`, `amazon_web_services`, `microsoft_azure` add `gs://`, `s3://`, and `abfss://` locations through the object_store crate, tested against simulated stores only. The default build is unchanged and byte-identical in its output.
 
@@ -148,9 +149,9 @@ Commands: `build_graph`, `check`, `shadow_diff`, `evaluate`, `blast_radius`, `si
 | [Definition](docs/1_Definition_v1.txt) | what the tool is, what it is not, and why it exists (the vision) |
 | [Specification](docs/2_Specification_v1.txt) | the full product requirements |
 | [Pseudocode](docs/3_Pseudocode_v1.txt) | every algorithm, written in English Readable Code |
-| [Architecture](docs/4_Architecture_v1.txt) | the Rust design and the platform adapters |
-| [Refinement](docs/5_Refinement_v5.txt) | the tests as run, measured results, and decisions to review |
-| [Completion](docs/6_Completion_v5.txt) | the honest status report (what is built and what is NOT BUILT) |
+| [Architecture](docs/4_Architecture_v2.txt) | the Rust design and the platform adapters |
+| [Refinement](docs/5_Refinement_v6.txt) | the tests as run, measured results, and decisions to review |
+| [Completion](docs/6_Completion_v6.txt) | the honest status report (what is built and what is NOT BUILT) |
 | [Demonstration](docs/7_Demonstration_v5.txt) | which demonstration scenarios were run and what they showed |
 | [Announcing paper](paper/skew_guard_graph_paper_v4.txt) | the scientific paper that announces version 0.1.0 and its optional cloud adapters, with its evidence and its limits |
 

@@ -25,10 +25,10 @@ futures = { version = "0.3", default-features = false, features = ["std", "execu
 
 [features]
 default = []
-cloud_common = ["dep:object_store", "dep:tokio", "dep:futures"]
-google_cloud = ["cloud_common", "object_store/gcp"]
-amazon_web_services = ["cloud_common", "object_store/aws"]
-microsoft_azure = ["cloud_common", "object_store/azure"]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]
+google_cloud = ["cloud_storage", "object_store/gcp"]
+amazon_web_services = ["cloud_storage", "object_store/aws"]
+microsoft_azure = ["cloud_storage", "object_store/azure"]
 
 [dev-dependencies]
 proptest = "1"
