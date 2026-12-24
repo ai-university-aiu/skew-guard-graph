@@ -10,6 +10,8 @@ use crate::dispatch::{dispatch_send_alerts, DispatchContext};
 use crate::dot_format::dot_format_render;
 // Import the error helpers - Purpose: Report faults
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the cycle finder - Purpose: Keep loaded graphs honest
 use crate::graph::graph_find_cycle;
 // Import the report builder - Purpose: Assemble reports
@@ -92,6 +94,8 @@ pub fn command_gate_shadow_diff(services: &Services, options: &Options, argument
     let (production, candidate, shares, digest) = if let Some(location) = &arguments.observations {
         // Read the batch - Purpose: Get the file
         let bytes = services.storage.storage_adapter_read(location)?;
+        // Refuse a repeated key first - Purpose: Never let the last value silently win
+        repeated_json_key_checking_check(&bytes, location)?;
         // Parse the JSON - Purpose: Check the header
         let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|error| error_model_from_json(&error, location))?;
         // Check the schema name - Purpose: Refuse other documents

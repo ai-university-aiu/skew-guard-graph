@@ -2,6 +2,8 @@
 use crate::data_model::{GuardGraph, PolicyMetric};
 // Import the error helpers - Purpose: Report policy faults
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardError, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the metric helpers - Purpose: Name metrics in messages
 use crate::metric::{metric_name, METRIC_ORDER};
 // Import the policy types - Purpose: Read policies
@@ -13,6 +15,8 @@ use crate::waiver::{waiver_problem, waiver_status, WaiverStatus};
 
 // Define a function called policy_load with bytes and a location - Purpose: Read a policy file and check its schema name
 pub fn policy_load(bytes: &[u8], location: &str) -> GuardResult<PolicyFile> {
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(bytes, location)?;
     // Parse the bytes as a policy file - Purpose: Reject malformed JSON with schema_invalid
     let policy: PolicyFile = serde_json::from_slice(bytes).map_err(|error| error_model_from_json(&error, location))?;
     // Conditional block: If the schema name is wrong then perform the following actions - Purpose: Refuse files this tool does not understand

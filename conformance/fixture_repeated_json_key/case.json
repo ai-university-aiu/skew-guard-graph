@@ -1,0 +1,11 @@
+{
+  "arguments": [
+    "validate_policy",
+    "--policy",
+    "{fixture}/policy.json",
+    "--current-time",
+    "2026-12-23T00:00:00Z"
+  ],
+  "expected_exit_code": 2,
+  "name": "fixture_repeated_json_key"
+}

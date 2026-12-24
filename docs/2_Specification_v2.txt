@@ -1,0 +1,412 @@
+2_Specification_v2.txt
+Repository: skew-guard-graph - Version 2 - 2026-12-23
+
+SPECIFICATION OF SKEW GUARD GRAPH
+
+This document is the Product Requirements Document of the tool, and it makes the concept in the Definition testable.
+
+Every requirement has a stable whole-word label, a priority on the MoSCoW scale, and a trace to a guiding principle of the Definition.
+
+The MoSCoW scale ranks needs as Must have (the product fails without it), Should have (important but not fatal to leave out), Could have (a welcome extra), and Will not have this time (deliberately postponed).
+
+Nothing in this document has been built yet, so every statement describes intended behavior.
+
+SCOPE OF VERSION 0.1.0
+
+In scope are the eleven commands, the data model, the four distribution metrics, the transform hash rule, waivers, three open output formats (JavaScript Object Notation (JSON), the DOT graph language, and the Static Analysis Results Interchange Format (SARIF)), the local, Google Cloud, Amazon Web Services (AWS), and Microsoft Azure adapters, and the Representational State Transfer (REST) interface.
+
+Out of scope for version 0.1.0 are a graphical user interface, automatic threshold tuning, a traffic-mirroring proxy, a Parquet file reader (Parquet is a columnar data file format), and community-written libraries.
+
+Everything out of scope is recorded in the section named Open Questions and Postponed Items so that scope creep stays visible.
+
+USERS AND SCENARIOS
+
+• The release engineer runs check in a Continuous Integration (CI) job, which is an automated build and test run, and needs a clear exit code, and the on-call owner needs the feature, the numbers, the blast radius, and a recommended action.
+
+• The model owner runs blast_radius to learn which upstream features can hurt a model, the auditor reads a report and its digest to see which waiver allowed a breach, and the newcomer runs simulate on example files to learn what a breach looks like.
+
+DATA MODEL
+
+Every file the tool reads or writes is JSON, which is a plain-text format for structured data, and every schema below is published as a JSON Schema file.
+
+Every top-level document carries the fields schema_name and schema_version so that a reader can reject files it does not understand.
+
+A JSON file in which any one object carries the same key twice is refused, and it is never read with the last value silently winning, because a repeated key in a policy, graph, report, history, or statistics file is nearly always a mistake or an attempt to tamper with the file.
+
+A key is the name written before a value inside a JSON object, and two keys are the same key when they are the same text after any escape sequences are decoded, so a key written plainly and the same key written with a Unicode escape are one key.
+
+Field lists are given as name followed by meaning, and optional fields are marked optional.
+
+DISTRIBUTION SKETCH SCHEMA (distribution_sketch)
+
+• sketch_kind: one of numeric_histogram, categorical_counts, quantile_summary, or distinct_count.
+
+• bin_edges and bin_counts: for numeric_histogram, an ascending list of finite numbers that bound the bins, and one fewer non-negative whole numbers that count them.
+
+• category_labels and category_counts: for categorical_counts, parallel lists of text labels and non-negative whole numbers.
+
+• quantile_levels and quantile_values: for quantile_summary, parallel ascending lists, where each level lies between zero and one.
+
+• distinct_precision and distinct_registers: for distinct_count, the precision and the encoded registers of a HyperLogLog estimator, which is a sketch that estimates how many different values occurred.
+
+• null_count and total_count: the number of missing values and the number of all values including missing ones, and optionally minimum and maximum, the smallest and largest observed values.
+
+GUARD NODE SCHEMA (guard_node)
+
+• node_identifier: the feature_identifier, then the at sign, then the stage, such as income@train.
+
+• feature_identifier, stage (one of train, eval, shadow, or prod), distribution_sketch, and sample_count, which equals total_count.
+
+• transform_hash: optional opaque text that identifies the transform that produced the feature, supplied by whatever tool the owner uses.
+
+• modality (one of tabular, text, audio, image, video, or multimodal) and owner, the team or service that answers for the feature.
+
+• window_start and window_end: the Coordinated Universal Time (UTC) instants that bound the data, and slice_identifier, the optional name of the golden test slice that the sketch was computed on.
+
+• health_score: computed whole number from zero to one hundred, or null when unknown.
+
+GUARD EDGE AND MODEL REFERENCE SCHEMAS (guard_edge and model_reference)
+
+• guard_edge has source_node_identifier, target_node_identifier, and relation, which is feeds_feature (an upstream feature feeds a derived feature), consumed_by_model (a feature is read by a model), or promotes_to_stage (the same feature moves to the next stage).
+
+• model_reference has model_identifier, owner, criticality (one of low, medium, or high), and consumed_feature_identifiers.
+
+GUARD GRAPH SCHEMA (guard_graph)
+
+• graph_identifier, nodes (guard_node list), edges (guard_edge list), and models (model_reference list).
+
+• The feeds_feature links must form no cycle, and the tool rejects a cycle with the error kind graph_cycle_detected.
+
+THRESHOLD POLICY AND POLICY FILE SCHEMAS (threshold_policy and policy_file)
+
+• threshold_policy has policy_identifier and feature_pattern, where the pattern is an exact feature name or a name with one star at the start or the end.
+
+• metric is one of psi (the Population Stability Index), l_inf (the largest gap between two cumulative distributions), kl_div (the Kullback-Leibler divergence of the candidate from the baseline), or null_rate (the absolute difference of missing-value shares).
+
+• warn_threshold and fail_threshold are numbers where the fail threshold is not smaller than the warn threshold, and min_sample_size is the least number of samples that each side must have before a statistical breach may be reported.
+
+• baseline_mode is one of fixed_training, rolling, or both, rolling_window_count says how many earlier production windows form the rolling baseline, and hash_rule is require_equal or ignore.
+
+• policy_file has policies, defaults (one default threshold_policy per metric, plus unmatched_feature_level, one of ignore, warn, or fail, whose default is warn), waivers, alert_routes, and maximum_waiver_days, whose default is ninety.
+
+WAIVER AND ALERT ROUTE SCHEMAS (waiver and alert_route)
+
+• waiver has waiver_identifier, feature_identifier, metric, reason, a mandatory owner who accepts the risk, and a mandatory expires_at that is no later than maximum_waiver_days after creation.
+
+• alert_route has route_identifier, channel (one of slack, pagerduty, github_checks, or webhook), minimum_severity, optional owner_filter, and cooldown_seconds, the quiet time before the same alert may be sent again.
+
+• destination_reference in an alert_route is a secret reference that points to the destination address or key, never the secret itself.
+
+GUARD ALERT SCHEMA (guard_alert)
+
+• alert_identifier, deduplication_key, and node_pair, which holds the baseline node identifier and the candidate node identifier.
+
+• severity is one of info, warn, or critical, and reason_code is one of threshold_breach, transform_hash_mismatch, insufficient_data, seasonal_shift_suspected, waived_breach, or waiver_expired.
+
+• metric, observed_value, warn_threshold, fail_threshold, sample_count, and explanation, which is plain-language text that names the feature, the number, and the limit.
+
+• blast_radius is a list of affected models, each with model_identifier, owner, criticality, and hop_distance.
+
+• recommended_action is one of halt_promotion, page_owner, review_before_promotion, collect_more_samples, compare_rolling_baseline, renew_or_remove_waiver, or no_action.
+
+GUARD REPORT AND FEATURE FINDING SCHEMAS (guard_report and feature_finding)
+
+• guard_report has report_identifier, report_kind (one of pre_promotion, shadow_diff, runtime_evaluation, or simulation), verdict (pass, warn, or fail), exit_code, graph_health_score, minimum_node_health_score, findings, and alerts.
+
+• policy_digest, baseline_digest, and candidate_digest are SHA-256 (Secure Hash Algorithm, 256-bit) digests of the inputs.
+
+• report_digest is the SHA-256 digest of the canonical JSON of the report with identifiers, timestamps, and platform_label removed, and tool_version, created_at, and platform_label are informational fields that never affect it.
+
+• feature_finding has feature_identifier, baseline_stage, candidate_stage, metric (the four policy metrics or transform_hash), observed_value, warn_threshold, fail_threshold, baseline_sample_count, candidate_sample_count, node_health_score, and explanation.
+
+• level in a feature_finding is one of ok, warn, fail, insufficient_data, waived, or hash_mismatch, and waiver_identifier is present when the level is waived.
+
+SHADOW OBSERVATION BATCH AND ERROR REPORT SCHEMAS (shadow_observation_batch and error_report)
+
+• shadow_observation_batch has batch_identifier, candidate_identifier, and observations, each with request_identifier, feature_identifier, modality, production_value, candidate_value, and observed_at.
+
+• Non-tabular modalities must supply numeric or categorical summaries, such as an embedding length or an image brightness, because the tool never reads raw media.
+
+• error_report has error_kind, message, location (a pointer to the offending file and field), and remediation.
+
+• The error kinds are configuration_invalid, schema_invalid, location_unreadable, location_unwritable, sketch_incompatible, policy_invalid, policy_ambiguous, graph_cycle_detected, waiver_invalid, secret_missing, dispatch_failed, and internal_fault.
+
+THE METRICS
+
+• psi: sum over bins of (candidate share minus baseline share) times the natural logarithm of (candidate share divided by baseline share), with each share smoothed by half a pseudo-count per bin.
+
+• l_inf: the largest absolute difference between the two cumulative distributions, taken at the bin edges.
+
+• kl_div: sum over bins of candidate share times the natural logarithm of (candidate share divided by baseline share), using the same smoothing.
+
+• null_rate: the absolute value of the candidate missing share minus the baseline missing share.
+
+• Missing values are never placed in a bin, and a sketch with a different set of bin edges is first converted to the baseline's edges by linear interpolation of its cumulative counts.
+
+• A quantile_summary is converted to a histogram on the baseline's edges the same way, and a categorical_counts sketch is compared label by label with an extra bin named other_labels.
+
+HEALTH SCORE
+
+• A node's health score is one hundred times one minus the smaller of one and the largest ratio of an observed metric value to its fail threshold, rounded to a whole number.
+
+• A transform hash mismatch gives a node a health score of zero, and a node with insufficient data has a null score.
+
+• The graph health score is the average of the known node scores, each weighted by one plus the number of models downstream of the node.
+
+• The verdict never depends on the health score, and the score exists only to summarize.
+
+COMMANDS
+
+Command names are lowercase snake_case, and flags are whole words joined by hyphens.
+
+Every command accepts the flags output-format (json, dot, sarif, or text), out (a location), and policy, and every location accepts gs://, s3://, abfss://, and a plain local path.
+
+Exit codes are the same for every command: zero means the command passed, possibly with warnings, one means a gate failed, two means an input, schema, or configuration error, three means a storage or platform error, four means alert delivery failed, and five means an internal fault.
+
+COMMAND build_graph
+
+• Inputs: --nodes (a location of sketch files or a manifest), --edges (a location of edge definitions), --models (a location of model references), and --out.
+
+• Output: a guard_graph file, and exit code two when a cycle, a duplicate node identifier, or a dangling link is found.
+
+COMMAND check
+
+• Inputs: --baseline, --candidate, --policy, and optionally --golden-slice-identifier, --baseline-format, --candidate-format, --fail-on-warning, and --graph.
+
+• Output: a pre_promotion guard_report, a nonzero exit code when the gate fails, and optional SARIF and DOT files.
+
+• When --graph is given, each alert carries its blast radius from that graph.
+
+COMMAND shadow_diff
+
+• Inputs: --observations (a shadow_observation_batch location) or the pair --production-sketches and --candidate-sketches, plus --policy and --graph.
+
+• Output: a shadow_diff guard_report that also shows the share of mirrored requests whose values disagree, as information only.
+
+COMMAND evaluate
+
+• Inputs: --graph, --window-location, --policy, and --history, which names where earlier windows are stored.
+
+• Output: a runtime_evaluation guard_report, a record of the window in the history store, and dispatched alerts when --dispatch is given.
+
+COMMAND blast_radius
+
+• Inputs: --graph, one or more --feature flags, and optionally --stage.
+
+• Output: a list of affected models in order of hop_distance and then model_identifier, and exit code two when a feature is unknown.
+
+COMMAND simulate
+
+• Inputs: --graph, --policy, and --inject-drift such as feature=income,shift=+0.25, where shift moves the distribution by that many baseline standard deviations, scale multiplies the spread, and null_rate_add adds missing values.
+
+• Optional input: --expect-verdict, so that a drill exits zero only when the simulated verdict matches.
+
+• Output: a simulation guard_report that never writes to the history store and never dispatches an alert.
+
+COMMAND dispatch
+
+• Inputs: --report (a guard_report location), --policy, and optionally --dry-run.
+
+• Output: one delivery result per alert route, and exit code four when any delivery fails after the retries.
+
+COMMAND validate_policy
+
+• Inputs: --policy and optionally --graph, which allows a check that every pattern matches at least one feature.
+
+• Output: a list of problems, exit code two for an invalid file, and a warning for every waiver that expires within fourteen days.
+
+COMMAND render
+
+• Inputs: --graph, optionally --report, and --output-format dot or sarif.
+
+• Output: a DOT drawing, where DOT is a text language for describing graphs, with nodes colored by health and edges drawn for each link, or a SARIF file.
+
+COMMAND serve
+
+• Inputs: --listen (an address), --graph, --policy, --history, and --evaluation-interval-seconds.
+
+• Output: a long-running REST service, and exit code three when it cannot bind or reach its stores.
+
+COMMAND schema
+
+• Inputs: an optional schema name.
+
+• Output: the named JSON Schema, or the list of all schema names, and exit code two for an unknown name.
+
+REST INTERFACE
+
+• POST /v1/alerts/dispatch accepts a guard_report or guard_alert list and returns one delivery result per route.
+
+• POST /v1/check accepts baseline, candidate, and policy locations or bodies and returns a guard_report.
+
+• POST /v1/shadow/observations accepts a shadow_observation_batch, and GET /v1/shadow/report returns the latest shadow_diff guard_report.
+
+• POST /v1/simulate accepts a simulation request and returns a simulation guard_report.
+
+• GET /v1/graph returns the current guard_graph, and GET /v1/blast_radius returns the affected models for a feature.
+
+• GET /v1/health returns service liveness, and GET /v1/metrics returns skew time series in the Prometheus text format, which is a plain-text way of listing monitoring numbers.
+
+• GET /v1/schemas returns the schema list, and GET /v1/schemas/{schema_name} returns one schema.
+
+• Errors return an error_report with the matching Hypertext Transfer Protocol (HTTP) status: four hundred for schema problems, four hundred one for missing credentials, four hundred four for unknown items, and five hundred for faults.
+
+FUNCTIONAL REQUIREMENTS
+
+• Requirement requirement_graph_build (Must have, traces to Show who is hurt): build_graph produces an acyclic guard_graph or a precise error.
+
+• Requirement requirement_pre_promotion_gate (Must have, traces to Say it plainly): check compares the candidate with the baseline for every feature and fails the gate on any unwaived fail-level finding.
+
+• Requirement requirement_shadow_diffing (Must have, traces to Evidence before alarm): shadow_diff scores divergence per feature and per modality from mirrored pairs or sketches.
+
+• Requirement requirement_blast_radius (Must have, traces to Show who is hurt): every alert lists all downstream models, each once, in a fixed order.
+
+• Requirement requirement_transform_hash_rule (Must have, traces to Say it plainly): a transform hash that differs between baseline and candidate yields a hash_mismatch finding when hash_rule is require_equal.
+
+• Requirement requirement_low_volume_suppression (Must have, traces to Evidence before alarm): when either side has fewer samples than min_sample_size the tool reports insufficient_data with severity warn and never a statistical breach.
+
+• Requirement requirement_rolling_baseline (Must have, traces to Evidence before alarm): baseline_mode rolling and both compare against the merged earlier production windows, and in both mode a breach of the fixed baseline alone yields seasonal_shift_suspected with severity warn.
+
+• Requirement requirement_health_score (Should have, traces to Say it plainly): every node and the graph receive scores by the formula above.
+
+• Requirement requirement_waivers (Must have, traces to Policy belongs to people): a breach covered by an unexpired waiver becomes level waived, and an expired or over-long waiver is itself reported as waiver_expired.
+
+• Requirement requirement_simulation (Should have, traces to Show who is hurt): simulate predicts the verdict and the blast radius for an injected drift without side effects.
+
+• Requirement requirement_alert_dispatch (Must have, traces to Show who is hurt): dispatch delivers to Slack, PagerDuty, GitHub Checks, and generic webhooks, groups alerts by root-cause feature, and deduplicates by deduplication_key within cooldown_seconds.
+
+• Requirement requirement_policy_validation (Must have, traces to Policy belongs to people): validate_policy rejects missing owners, missing expiry dates, ambiguous patterns, and fail thresholds below warn thresholds.
+
+• Requirement requirement_importers (Must have, traces to Stand alone and speak open formats): the tool reads TensorFlow Data Validation statistics files, WhyLogs profiles, Evidently snapshots, Prometheus histogram text, its own native sketch JSON, and a generic summary table in comma-separated values form that Spark, dbt, and scikit-learn jobs can write.
+
+• Requirement requirement_history_recording (Should have, traces to Evidence before alarm): evaluate records each window so that rolling baselines and time-series dashboards work.
+
+• Requirement requirement_rest_interface (Must have, traces to Stand alone and speak open formats): every command that makes sense as a service call has a REST route with the same schema.
+
+• Requirement requirement_open_outputs (Must have, traces to Stand alone and speak open formats): reports are available as JSON, DOT, and SARIF, and metrics as Prometheus text.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• Requirement requirement_determinism (Must have, traces to Same input, same answer): sorted keys, fixed floating-point order, no dependence on thread timing, and no dependence on the clock for any verdict.
+
+• Requirement requirement_portability_open_source_first (Must have, traces to Boring and open beats clever): every feature runs with local files and no cloud account.
+
+• Requirement requirement_platform_parity (Must have, traces to Same input, same answer): Google Cloud Platform, Amazon Web Services, and Microsoft Azure each get adapters of equal standing, and a compatibility matrix lists the tested status of each platform for each feature.
+
+• Requirement requirement_location_forms (Must have, traces to Boring and open beats clever): every location accepts gs://, s3://, abfss://, and a plain local path.
+
+• Requirement requirement_core_without_vendor_software (Must have, traces to Stand alone and speak open formats): the core modules contain no call to any vendor's Software Development Kit.
+
+• Requirement requirement_language_reach (Must have, traces to Stand alone and speak open formats): the tiers listed under Language Reach hold.
+
+• Requirement requirement_check_speed (Should have, traces to Boring and open beats clever): a check of one thousand features with one hundred bins each finishes in under three seconds on a four-core laptop, excluding network time.
+
+• Requirement requirement_memory_bound (Should have, traces to Boring and open beats clever): a check of ten thousand features stays under five hundred twelve megabytes.
+
+• Requirement requirement_secret_safety (Must have, traces to Policy belongs to people): secrets appear only as references, and no log, report, or error ever contains a secret value.
+
+• Requirement requirement_observability (Should have, traces to Say it plainly): the tool writes structured logs and exposes its own metrics.
+
+• Requirement requirement_whole_word_naming (Must have, traces to Say it plainly): every identifier, command, field, and metric name is built from whole English words.
+
+OPEN-FORMAT OUTPUTS
+
+• JSON: guard_report, guard_graph, and error_report.
+
+• DOT: the guard graph drawn with node color by health and red edges along the blast radius.
+
+• SARIF: one result per finding at or above warn, with the feature name as the artifact location and the explanation as the message, so that code review tools can show annotations.
+
+• Prometheus text: gauges named skew_guard_graph_node_health_score and skew_guard_graph_metric_value, labeled by feature, stage, and metric.
+
+PORTABILITY
+
+• The open source path comes first, and local files, standard output, and a local webhook receiver suffice for every feature.
+
+• Google Cloud Platform: gs:// locations, Google Secret Manager, Google BigQuery history, and Google Cloud Build steps.
+
+• Amazon Web Services: s3:// locations, AWS Secrets Manager, Amazon Redshift history, and AWS CodeBuild steps.
+
+• Microsoft Azure: abfss:// locations, Azure Key Vault, Azure Synapse Analytics history, and Azure Pipelines steps.
+
+• Secret references take the forms environment:NAME, file:PATH, google-secret-manager://, aws-secrets-manager://, and azure-key-vault://, and a PostgreSQL history store works on all four platforms.
+
+• A platform is listed as supported only after the conformance suite passes on it.
+
+LANGUAGE REACH
+
+• The contract tier works from any language on the first day: the command-line interface with JSON output, the published JSON Schemas, and the REST interface.
+
+• The official library tier consists of thin libraries for Python, Java, JavaScript or TypeScript, Go, and C Sharp, with Python first, and each library wraps the command-line program and contains no decision logic.
+
+• The community library tier covers other languages such as Rust, Scala, R, Kotlin, and C++.
+
+• One shared conformance suite governs every library, and a library may claim a language only after it returns answers identical to the core.
+
+• The core language is Rust.
+
+FAILURE MODES AND GUARDRAILS
+
+• Alert fatigue on low volume: suppress the statistical breach and emit insufficient_data with severity warn.
+
+• Seasonal shift false positives: support rolling baselines and the both mode so that an expected seasonal swing warns instead of failing.
+
+• Opaque inputs: a sketch that cannot be parsed or converted yields sketch_incompatible and exit code two, never a silent skip.
+
+• Repeated JSON keys: a JSON input in which any object, at any depth and including objects inside arrays, repeats a key is refused with the error kind schema_invalid and exit code two, the message names the repeated key (cut after 80 characters) and gives the line and column, no part of the file other than that key is printed, and no output is produced.
+
+• The same key in two different objects is not a repeat, and a document that is merely malformed keeps the exact error message it had before, because the repeated key check passes malformed text through to the normal parser.
+
+• The refusal applies to every file the tool reads in JSON form: sketch and node files, the graph file, edge and model lists, the policy file with its waivers, report files, statistics files, shadow observation batches, and each line of a JSON Lines history file, which is checked line by line and reported with the line number of the file.
+
+• Missing policy for a feature: the unmatched_feature_level setting decides, and its default is warn.
+
+• Webhook failure: deliveries retry three times with growing delays and then exit code four is returned, and the verdict itself is unchanged.
+
+• Duplicate paging: grouping by root-cause feature and the deduplication_key stop one breach from paging many times.
+
+• Graph rot: validate_policy and build_graph report features in the policy with no node, and nodes with no owner.
+
+WAIVER RULES
+
+• A waiver must name an owner and an expiry date, and a waiver without both is invalid.
+
+• A waiver covers one feature and one metric only, and it never covers a transform_hash mismatch unless metric is transform_hash.
+
+• A waiver expires at expires_at, and after that moment the finding returns to its true level and an alert with reason_code waiver_expired is raised.
+
+• Every use of a waiver appears in the guard_report, so that an auditor can see it.
+
+ACCEPTANCE CRITERIA
+
+• Acceptance for requirement_pre_promotion_gate: check exits one on the fixture with a psi value above its fail threshold, and exits zero on the clean fixture.
+
+• Acceptance for requirement_low_volume_suppression: the fixture with fifty samples and a min_sample_size of one thousand yields insufficient_data and exit code zero.
+
+• Acceptance for requirement_blast_radius is that on the diamond-shaped fixture each model appears once, and acceptance for requirement_determinism is that two runs on two platforms give the same report_digest.
+
+• Acceptance for requirement_waivers: the expired waiver fixture exits one.
+
+• Acceptance for requirement_open_outputs: every SARIF file validates against the published SARIF schema, and every DOT file parses.
+
+SUCCESS METRICS
+
+• The detection metric is that one hundred percent of injected fail-level drifts yield critical alerts and zero clean fixtures do, and the same-answer metric is identical report_digest values on all four platform types.
+
+• The speed metric is the pair of targets under requirement_check_speed and requirement_memory_bound, and the ease metric is a first check on the example files in under ten minutes.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• Assumptions are that teams can produce sketches or statistics files from their pipelines and choose their own golden test slice, that the owner's gateway or service mesh mirrors live requests and supplies pairs or summaries, and a dependency is that the importer formats are defined by upstream projects and may change.
+
+OPEN QUESTIONS AND POSTPONED ITEMS
+
+• Open question: should the shift meaning of --inject-drift use baseline standard deviations or a share of the interquartile range, owner the Owner, answer needed by 2027-01-31, and should a Jensen-Shannon metric be added, answer needed by 2027-02-28.
+
+• Postponed: Parquet reader, automatic threshold suggestions, and a built-in mirroring proxy.
+
+SPECIFICATION CHANGE LOG
+
+• 2026-12-23: the first version of the Specification, written to match the first version of the Definition.
+
+• 2026-12-23: the second version of the Specification, which adds the refusal of a repeated JSON key to the data model and to the failure modes, because a silently chosen last value hides mistakes and tampering.

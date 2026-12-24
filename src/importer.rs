@@ -2,6 +2,8 @@
 use crate::data_model::{data_model_normalize_node, GuardGraph, GuardNode, GuardNodeSet, Stage};
 // Import the error helpers - Purpose: Report unreadable inputs
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the table reader - Purpose: Read generic summary tables
 use crate::importer_csv::importer_csv_parse;
 // Import the Prometheus reader - Purpose: Read histogram text
@@ -34,6 +36,8 @@ pub fn importer_detect_format(bytes: &[u8]) -> &'static str {
 
 // Define a function called importer_native with bytes and a location - Purpose: Read the tool's own node set or graph file
 fn importer_native(bytes: &[u8], location: &str) -> GuardResult<Vec<GuardNode>> {
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(bytes, location)?;
     // Parse the bytes as JSON - Purpose: Look at the schema name
     let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|error| error_model_from_json(&error, location))?;
     // Conditional block: Choose by schema name - Purpose: Accept the two native schemas

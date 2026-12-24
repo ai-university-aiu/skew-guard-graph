@@ -1,0 +1,653 @@
+skew_guard_graph_paper_v5.txt
+
+Skew Guard Graph: A Release Gate That Scores Feature Health On A Graph And Names The Models At Risk (Version 0.1.0)
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison)
+
+Founder: D. R. Dison (https://www.linkedin.com/in/d-r-dison)
+
+Abstract
+
+A machine learning model can pass every unit test and still fail in use, because the data it sees stops matching the data it learned from.
+
+This gap is called training-serving skew, and when it appears slowly over time it is called drift.
+
+This paper announces Skew Guard Graph version 0.1.0, an open source command-line program written in Rust that compares two small statistical summaries of the same feature, scores each feature's health from zero to one hundred, arranges features and models as a graph, and returns an exit code that can stop a release.
+
+Every verdict comes from a written policy file with named owners, and every alert lists the downstream models that a breach can hurt.
+
+The tool never reads raw data rows, never sits in the path of a live prediction, and does not decide what a safe threshold is.
+
+In this build, 71 automated tests pass in the default build and 100 pass with the optional cloud features turned on, 21 of which are emulator tests that run only on request, a suite of 30 recorded conformance fixtures passes, and a single timed run checked 1000 features in under a tenth of a second on one laptop.
+
+All of this was tested on one Linux machine only.
+
+The optional storage adapters for Google Cloud Platform, Amazon Web Services, and Microsoft Azure are built and were tested against simulated stores in memory and against three free open source emulators running on the same computer, but never against a real cloud, so no cloud is claimed as supported.
+
+An emulator is a free program that imitates a cloud storage service on one computer, so passing against it shows the requests are well formed and handled, and it does not show that the real service behaves the same way.
+
+The web service, the libraries for other languages, and a security review are not built, and this paper says so plainly.
+
+Introduction And Problem
+
+A machine learning model is a program that learns a pattern from example data and then applies that pattern to new data.
+
+A feature is one named input that a model reads, such as a customer's income or the length of a piece of text.
+
+When a team trains a model, the features have a certain shape.
+
+For example, most incomes may sit in the middle of a range, with few very low and few very high values.
+
+Later the model runs in production, which means it is serving real requests.
+
+If the features it now receives have a different shape, the model's answers can quietly become worse, even though no code changed and no test failed.
+
+Training-serving skew is the harmful gap between the data a model learned from and the data it sees while serving.
+
+Drift is the same kind of gap seen over time, when live data slowly or suddenly moves away from its earlier shape.
+
+There are two common causes.
+
+The first is a change in the world, such as a new customer group or a season.
+
+The second is a change in the code that prepares the feature, called a transform, so that the same raw value turns into a different feature value.
+
+Teams often hold the evidence for these problems in scattered places, such as statistics files, monitoring dashboards, and people's memories.
+
+Nothing joins that evidence into one decision that can halt a rollout.
+
+Alert fatigue makes things worse.
+
+Alert fatigue is what happens when a tool warns so often, for example on thin samples or on ordinary seasonal swings, that people learn to ignore it.
+
+Skew Guard Graph is a narrow tool built for this one job.
+
+It compares two descriptions of the same feature, decides whether they still agree under a written policy, and exits with a code that a release pipeline can act on.
+
+It is meant to behave like a smoke detector for feature pipelines: quiet when all is well, loud and specific when it is not.
+
+This paper explains what the tool does, how it works, what was measured, and what is not built.
+
+It is written for a newcomer, so each technical term is defined where it first appears.
+
+Design Principles
+
+The design follows a short list of principles, each of which shaped a visible decision in the code.
+
+• Say it plainly.
+
+Every verdict names the feature, the metric, the number, the limit, and the reason.
+
+A newcomer should be able to read a verdict without help.
+
+• Same input, same answer.
+
+The same files and the same policy should give the same verdict and the same report fingerprint on every run.
+
+• Evidence before alarm.
+
+A statistical breach is reported only when enough samples exist.
+
+Otherwise the tool reports that data is insufficient, instead of crying wolf.
+
+• Show who is hurt.
+
+Every alert lists the downstream models in the blast radius, because a breach with no named victim is easy to ignore.
+
+• Policy belongs to people.
+
+Thresholds, waivers, and alert routes live in a reviewed file with named owners and expiry dates, never inside the code.
+
+• Stand alone and speak open formats.
+
+The tool reads and writes JavaScript Object Notation (JSON), the DOT graph language, and the Static Analysis Results Interchange Format (SARIF) version 2.1.0.
+
+• Boring and open beats clever.
+
+It is a single Rust program that uses plain files and plain web calls, and it carries the Apache-2.0 license.
+
+The design also made five bold choices, each with a rejected alternative.
+
+• The tool compares sketches, not raw data.
+
+A sketch is a small statistical summary of a feature.
+
+The rejected alternative was reading raw rows, which would move private data and cost more.
+
+• The tool stays out of the request path.
+
+It scores pairs and summaries that the owner's own gateway or pipeline supplies.
+
+The rejected alternative was an inline proxy, which could slow live predictions.
+
+• The tool represents the pipeline as a health-scored graph.
+
+A graph is a set of items joined by links.
+
+The rejected alternative was a flat list of per-feature checks, which cannot say who is downstream.
+
+• The verdict is kept separate from the health score.
+
+The verdict always comes from stated policy rules, and the score is only a summary for people.
+
+The rejected alternative was letting a score cutoff decide, which would hide the reason behind one number.
+
+• The core is written once in Rust.
+
+Other languages are meant to be reached through the command line, schemas, and a web interface.
+
+The rejected alternative was separate rewrites per language, which could create the very mismatch the tool exists to catch.
+
+How The Tool Works
+
+The Sketch
+
+A sketch is the only description of a feature that the tool reads.
+
+Four kinds exist.
+
+A numeric histogram counts values that fall in value ranges, called bins, which are bounded by a list of edges.
+
+A categorical sketch counts how often each label appears, and it keeps a count for all other labels.
+
+A quantile summary lists the values below which stated shares of the data fall.
+
+A distinct-count sketch holds an estimate of how many different values were seen.
+
+Every sketch also records a total count and a count of missing values.
+
+The tool validates each sketch before use.
+
+It refuses values that are not finite, edge lists that are not ascending, and counts that add up to more than the total.
+
+A quantile summary is converted to a histogram, and when two histograms use different edges, the candidate is re-binned onto the baseline edges by linear interpolation, with any mass outside the range going to the end bins.
+
+The Four Metrics
+
+A metric is a number that measures how far a candidate feature moved from its baseline.
+
+The baseline is the reference description, such as the one made at training time, and the candidate is the description being judged, such as the one made while serving.
+
+The tool offers four metrics, always computed in the same order.
+
+• psi is the Population Stability Index, a measure long used in credit scoring.
+
+For each bin it adds the candidate share minus the baseline share, times the natural logarithm of their ratio.
+
+It is zero for identical inputs and grows as the shapes move apart.
+
+• kl_div is the Kullback-Leibler divergence, an information measure introduced by Solomon Kullback and Richard Leibler.
+
+For each bin it adds the candidate share times the natural logarithm of the share ratio.
+
+• l_inf is the largest gap between the two cumulative distributions, which is the same idea as the Kolmogorov-Smirnov statistic.
+
+A cumulative distribution adds up shares from the lowest bin upward.
+
+This metric always lies between zero and one.
+
+• null_rate is the absolute difference between the two shares of missing values.
+
+Before psi and kl_div are computed, every bin count is smoothed by adding one half, and the denominator grows by one half per bin.
+
+This means no share is ever zero, so the logarithms stay finite.
+
+Bins are added in a fixed order, so the same inputs give the same floating-point number on every run.
+
+The Policy, Waivers, And The Low-Volume Rule
+
+A threshold policy is a written file of limits.
+
+Each entry names a feature pattern, a metric, a warn limit, a fail limit, and a minimum sample size.
+
+A pattern is either an exact feature name or a name with one star at the start or the end.
+
+A warn limit is the value at which the tool reports a warning, and a fail limit is the value at which it reports a failure.
+
+A value equal to a limit counts as a breach.
+
+The low-volume rule works as follows.
+
+If either the baseline or the candidate has fewer samples than the minimum, the tool reports insufficient_data for that feature and never reports a statistical breach.
+
+A waiver is a written, temporary permission to accept a known breach.
+
+A waiver must have an owner and an expiry time, and a waiver that expires at the exact current time counts as expired.
+
+A waiver longer than the policy's maximum number of days is treated as expired.
+
+The transform hash rule catches the second cause of skew.
+
+Each node may carry a transform hash, which is a fingerprint of the code that produced the feature.
+
+If the baseline hash and candidate hash differ and the policy requires them to be equal, the finding is a hash mismatch, which fails regardless of any statistics.
+
+The Graph And Blast Radius
+
+The tool builds a graph with three kinds of items: feature nodes, each tied to a stage such as train or prod, links that say one feature feeds another, and links that say a feature is consumed by a model.
+
+It refuses a graph that has a cycle, a duplicate link, or a dangling link.
+
+The blast radius of a feature is the set of models that a breach can reach by walking the links downstream.
+
+Each affected model is listed once at its nearest distance, sorted by distance and then by name.
+
+The distance in hops equals the number of feature-to-feature hops plus one.
+
+The Health Score
+
+Each feature at each stage receives a health score from zero to one hundred.
+
+The score is one hundred times one minus the smaller of one and the worst ratio of an observed value to its fail limit, rounded.
+
+A hash mismatch scores zero.
+
+A feature whose metrics were all judged as insufficient data has an unknown score.
+
+The graph receives one summary score, which is a weighted average of the known node scores, where each node's weight is one plus the number of models downstream of it.
+
+The score is a summary for people.
+
+The verdict never comes from it.
+
+The Three Gates And The Other Commands
+
+The tool offers three gates, which are checks that can stop work.
+
+• The Continuous Integration (CI) pre-promotion gate is the check command.
+
+It compares a candidate serving path, run on a golden test slice, against the training baseline before a rollout.
+
+• The shadow traffic diffing gate is the shadow_diff command.
+
+Shadow traffic means mirrored copies of requests that a candidate pipeline also answers.
+
+The command scores how far the candidate's outputs diverge from production, feature by feature.
+
+• The blast-radius propagation gate is the blast_radius command.
+
+It lists every model affected by a given feature.
+
+Ten commands work in this version: build_graph, check, shadow_diff, evaluate, blast_radius, simulate, dispatch, validate_policy, render, and schema.
+
+The evaluate command judges a runtime window, and it supports a rolling baseline, in which the reference is the recent past instead of the training data.
+
+When a feature breaches the fixed baseline but not the rolling one, the tool reports that a seasonal shift is suspected.
+
+The simulate command injects an artificial shift into a feature, so a team can drill what their policy would do.
+
+The dispatch command sends alerts to chat or paging routes, with three attempts, pauses of one and then two seconds, and a cooldown that stops repeat alerts.
+
+The render command draws the graph as DOT or turns a report into SARIF.
+
+An eleventh command, serve, exists in name only and returns a message that it is not built.
+
+Data Formats And Interfaces
+
+Inputs are JSON files that begin with a schema name and a schema version.
+
+The program first refuses a file in which any one object repeats a key, because a repeated key would otherwise let the last value win without a word, and the message names the key and gives its line and column, and then it checks that header and parses the file into typed values.
+
+Fifteen JSON Schemas are published in the schemas folder and are also embedded in the program, and the schema command lists them.
+
+Four importers turn other forms into the native sketch: a native sketch file, a comma-separated values (CSV) table, Prometheus histogram text, and the TensorFlow Data Validation JSON form.
+
+Output can be JSON, which is the default, plain text, SARIF, DOT, or Prometheus text.
+
+The report digest is a SHA-256 fingerprint, from the Secure Hash Standard published by the United States National Institute of Standards and Technology.
+
+It is computed over the report with keys sorted, and it leaves out identifiers, the tool version, times, the platform label, and delivery results, so the same facts give the same digest.
+
+The exit codes are fixed so that a pipeline can act on them.
+
+• Zero means the gate passed.
+
+• One means the gate failed.
+
+• Two means an input error, such as a malformed policy.
+
+• Three means a storage error, such as a missing file or a missing secret.
+
+• Four means alert delivery failed.
+
+• Five means an internal fault.
+
+A warning gives exit code zero unless the caller adds the flag --fail-on-warning.
+
+Secrets, such as a webhook address, are only ever passed as references, for example environment:NAME or file:PATH, and the value is never printed.
+
+Implementation
+
+The tool is one Rust crate named skew_guard_graph with a library and a command-line program.
+
+The Rust source and the tests together come to 5591 lines by this author's count, with 40 files in the source folder, of which 38 are modules.
+
+It uses only permissive-licensed crates: serde and serde_json for JSON, sha2 for the SHA-256 digest, clap for arguments, and ureq for web calls, with proptest used only in tests.
+
+The program is a thin shell over the library, so every capability lives in the library.
+
+The core calculation modules are kept pure.
+
+They do not touch the file system, the environment, the network, or the clock.
+
+Those four boundaries are reached only through adapters, and a test scans the core modules and fails the build if one of them mentions an adapter, a vendor name, the file system, the environment, the network, or the system clock.
+
+Every line of code follows the English Readable Code (ERC) practice, in which each line carries a plain-English comment that states what it does and why.
+
+A checker reported no violations, with no function over 50 lines and no file over 500 lines, according to the Completion document.
+
+Storage can also reach three clouds, through optional switches in the build called cargo features, where a cargo feature is a named option that adds optional code only when it is turned on.
+
+The features are google_cloud, amazon_web_services, and microsoft_azure, and they let a location such as gs://bucket/path, s3://bucket/path, or abfss://container@account.dfs.core.windows.net/path be read, written, listed, and checked for existence through the same four storage abilities as a local path.
+
+Each platform has its own small adapter file, the adapters use an open source library called object_store to find credentials the platform's standard way, and the core never sees a credential or names a vendor.
+
+A default build contains none of this code and none of these libraries, and it still refuses a cloud location with exit code 3 and a message that says not built.
+
+All names are whole English words in snake_case, for example metric_population_stability_index.
+
+Testing Method
+
+Test-Driven Development (TDD) is the practice of writing a test first, then just enough code to pass it.
+
+Two schools of it were used.
+
+The Chicago school checks the final answer with real collaborating parts, and it was used for the calculations.
+
+The London school tests one unit alone with hand-written fakes, where a fake is a stand-in for a part that cannot safely run in a test.
+
+It was used for storage, secrets, the notifier, and the clock.
+
+A third kind, property testing, uses the proptest library to generate many random inputs and check a rule on each.
+
+The properties checked are that psi and kl_div are never negative and are zero for identical inputs, that psi is symmetric on identical edges, that l_inf and null_rate stay between zero and one, that merging histograms in any order gives the same counts, and that adding an unrelated feature never changes another feature's blast radius.
+
+A conformance suite is a set of recorded cases that a program must keep answering the same way.
+
+Each fixture folder holds a case file with the command arguments and the expected exit code, the input files, and the recorded expected output.
+
+There are 30 fixtures, covering clean and failing cases for each metric, hash mismatch, low volume, waivers, graph errors, importers, rolling baselines, shadow pairs, simulation, rendering, and the refusal of a policy file that repeats a key.
+
+An important honest note applies here.
+
+The expected outputs were recorded from the program after the author inspected them.
+
+They therefore guard against later change, and they do not by themselves prove the first answer was right.
+
+To reduce this risk, the metrics were checked a second time with independent arithmetic written in Python, and the hand-computed case of two bins with counts ten and ten against twenty and zero gives a psi of 1.768367650811575, which the Rust tests assert.
+
+Results And Measurements
+
+This section separates what this author ran for this paper from what the Completion document reports.
+
+Run for this paper, on one Linux machine, with the release build and the fixed clock flag --current-time 2026-12-23T00:00:00Z:
+
+• The command cargo test passed 71 tests and failed none in the default build, and cargo test --all-features passed 100 tests and failed none, where the extra 29 tests are the 6 simulated cloud tests described below, 1 test of the Google emulator address helper, 1 test that reads a policy with a repeated key through a simulated cloud store, and 21 emulator tests that print a skip note unless the environment variable EMULATOR_TESTS is set to 1.
+
+• Each of the 29 conformance fixtures was run through the release program, and each returned the exit code its case file expects.
+
+• The fixture fixture_repeated_json_key records the refusal of a policy file in which one key appears twice, with exit code 2 and one error line naming the key, its line, and its column, and the same file without the repeat is accepted, and the emulator tests were not re-run for that change because the emulators were not running.
+
+This compares exit codes only.
+
+The full byte-for-byte comparison of outputs is done by the conformance replay test, which is part of the default tests.
+
+• The fixtures gave these verdicts.
+
+The clean pair gave Pass with exit code 0.
+
+The psi warning fixture gave Warn with psi 0.1541 and exit code 0, and adding --fail-on-warning turned the exit code into 1.
+
+The psi failure fixture gave Fail with psi 0.4717 and exit code 1.
+
+The low-volume fixture, with 50 candidate samples against a minimum of 1000, gave insufficient_data and exit code 0, with the overall verdict shown as Warn.
+
+The transform hash fixture gave HashMismatch and exit code 1.
+
+An active waiver turned a psi breach into a Waived line, a Pass verdict, and exit code 0.
+
+The shadow pairs fixture gave Fail for a text feature named embedding_length, with psi 0.5863.
+
+The seasonal rolling-baseline fixture gave Warn with the text that the fixed baseline is breached on psi 0.4717 but the rolling one is not.
+
+• An independent Python calculation of psi on the income fixture gave 0.4717226500110632, which equals the value printed by the Rust program.
+
+• The simulate command with a shift of plus 1.0 standard deviations gave psi 0.9592 and a Fail verdict.
+
+A shift of plus 0.25 gave a Pass verdict.
+
+This changed the original plan, which expected a failure.
+
+The cause is that psi grows roughly with the square of the shift, so with a warn limit of 0.1 and a fail limit of 0.25, a quarter shift stays below both limits.
+
+The Completion document gives its psi as 0.0638.
+
+• A deliberately wrong expectation, asking simulate to expect a pass for the plus 1.0 shift, returned exit code 1.
+
+• The command validate_policy returned exit code 2 for the fixture with a waiver that has no owner, and exit code 0 for a valid policy.
+
+• The serve command and, in the default build, a storage location starting with s3:// each returned exit code 3 with a message that the feature is not built.
+
+• The release program built with all three cloud features was given three malformed cloud locations, one with a dotted path segment, one with no bucket, and one in the short abfss form, and each returned exit code 3 with a message naming the location, with no network request made.
+
+• Three conformance fixtures were run through gs, s3, and abfss locations held in an in-memory stand-in for a cloud, and each gave the same exit code and output bytes as the local run.
+
+This checks the translation layer only, because a simulated store has no real credentials, permissions, network, or timing.
+
+• With EMULATOR_TESTS set to 1, the 16 emulator tests were run against moto version 5.2.7 for Amazon storage, fake-gcs-server version 1.56.1 for Google storage, and Azurite version 3.38.0 for Azure storage, all on the loopback address, and all 16 passed: 6 for Google, 5 for Amazon, and 5 for Azure.
+
+• On Amazon and Azure the adapter itself wrote objects, read them back byte for byte (all 256 byte values, an empty object, and a 5 mebibyte object), checked existence, listed one level in sorted order, gave exit code 3 for a missing object and a missing bucket, and ran the check command on three fixtures with the same result as local files apart from the location text.
+
+• Google needed a small change, because the adapter could not be pointed at a local service, so it now reads the standard setting STORAGE_EMULATOR_HOST.
+
+• fake-gcs-server refused the adapter write, because it does not implement the XML put request that the adapter library sends, so on that emulator Google objects were placed with its JSON upload interface and only reading, header requests, and listing were tested.
+
+• A second free open source emulator, the storage-testbench published by Google (Apache-2.0 licence, source commit 34353fb), accepts that put request, so the Google write path was then tested against it: the adapter wrote all 256 byte values, an empty object, and a 5 mebibyte object, and each read back byte for byte through the adapter and through the emulator JSON interface, and the check command run on inputs the adapter had written, with its result written to a Google location by the output flag, stored the same bytes as the local run apart from the location text.
+
+• That emulator omits the entity tag and the modified time from its replies, which the client library requires and which real Google is documented to send, so without help the adapter reported exit code 3 even though the bytes were stored, and this is recorded as a limit of the emulator and not a defect, and the write tests therefore pass the adapter's real requests through a small forwarder that only adds those two headers.
+
+• The same emulator answers the XML list request as not found, does not implement the XML delete, and refuses resumable uploads, so those were not tested, and the Google write path against real Google is still NOT RUN.
+
+• Azurite offers only the blob endpoint and not the dfs endpoint, so the Azure adapter was tested through the blob endpoint only.
+
+• The oversized object test used a wrapper that inflates the size in the header answer, so no object above 256 mebibytes was uploaded, and only one header request went out.
+
+• A hand-written fake service recorded the exact requests: a read asks for the object header and then the body, so an object above 256 mebibytes is refused before its body is requested.
+
+• The report for one fixture had the same checksum from the program with the cloud features and the program without them, which shows the change did not alter local output.
+
+• Timing: I generated a test of 1000 features, each with a ten-bin histogram of 50000 samples, four metrics each, and no graph file.
+
+Three runs of the release program took 0.06, 0.07, and 0.08 seconds of elapsed time and about 38 megabytes of memory.
+
+The same input gave the same report digest on two runs.
+
+These are three runs on one laptop with one synthetic input, and they are not a benchmark study.
+
+Quoted from the Completion and Refinement documents, and not re-run by this author:
+
+• cargo clippy over all targets reported no warnings.
+
+• The English Readable Code checker reported no violations.
+
+• The published schemas were checked against recorded outputs with the Python jsonschema package, with no invalid file, apart from the one deliberately invalid policy fixture.
+
+• DOT output was parsed successfully by the Graphviz dot program.
+
+• A check on 1000 features with 100 bins and all four metrics took 0.12 seconds and 27.8 megabytes, a check on 10000 features took 1.13 seconds and 218.7 megabytes, building a graph of 10000 nodes and 50000 links took 0.32 seconds, and a blast radius query on that graph took 0.11 seconds.
+
+Each was a single run on a 12th Generation Intel Core i7-12700H laptop with Rust 1.96.0.
+
+• An early version of the cycle check compared every link with every node and took 4.35 seconds on that large graph, and a linked list of outgoing links brought it down to 0.32 seconds.
+
+The Definition set a target of a check on one thousand features in under three seconds.
+
+Both timings are under it, but the Refinement notes that the targets were not formally compared.
+
+A Worked Example
+
+This example uses the fixture named fixture_psi_fail, which stands for a release in which the income feature has moved.
+
+The baseline is the training histogram of income, with ten bins of width ten from 0 to 100, and 50000 samples.
+
+The baseline counts are 192, 946, 3423, 8064, 12375, 12375, 8064, 3423, 946, and 192.
+
+The candidate is the same feature measured while serving, also with 50000 samples.
+
+Its counts are 19, 154, 877, 3243, 7805, 12237, 12502, 8323, 3609, and 1231.
+
+The candidate has shifted toward higher values.
+
+The policy asks for psi on the feature income, with a warn limit of 0.1, a fail limit of 0.25, and a minimum sample size of 1000.
+
+The graph says income feeds a bucketed feature called income_bucket, that the model model_credit reads income, and that model_offer and model_churn read the bucket.
+
+The command is:
+
+target/release/skew_guard_graph check --baseline conformance/fixture_psi_fail/baseline.json --candidate conformance/fixture_psi_fail/candidate.json --policy conformance/fixture_psi_fail/policy.json --graph conformance/fixture_psi_fail/graph.json --current-time 2026-12-23T00:00:00Z --output-format text
+
+The real output is below, and the exit code is 1.
+
+Verdict: Fail
+
+Report kind: pre_promotion
+
+Report digest: b7405e09231867a1e4e57ae2247cc58b44a38af2bdcbc3be88deedf5f3025dc6
+
+Fail: Feature income has psi 0.4717, which is at or above the fail limit of 0.2500 (baseline 50000 samples, candidate 50000 samples).
+
+With the default JSON output, the same run also gives the alert.
+
+It has severity critical, the recommended action page_owner, the owner team_pricing, an observed value of 0.4717226500110632, and a node health score of 0.
+
+Its blast radius lists model_credit at distance one with criticality high, and model_churn and model_offer at distance two with criticality low and medium.
+
+Read plainly, this says that the income feature is far from its training shape, that the owner should be called, and that three models would suffer.
+
+The verdict came from the written limit of 0.25, and the health score of zero is only a summary.
+
+The example has a limit.
+
+The thresholds in this policy are a starting point chosen for the fixture, and they are not a validated finding about what is safe for any real team.
+
+A quieter example shows the low-volume rule.
+
+In fixture_low_volume_suppression, the candidate has only 50 samples.
+
+The output line is: InsufficientData: Feature income has too few samples for psi (baseline 50000, candidate 50, minimum 1000), so no statistical breach is reported.
+
+The exit code is 0, and no alarm is raised.
+
+Limitations And What Is Not Built
+
+The Completion document lists what is not built, and this paper repeats it without softening.
+
+• The Google Cloud Platform, Amazon Web Services, and Microsoft Azure storage adapters are built behind optional cargo features, and were tested against simulated stores and free emulators, but every test against a real cloud was not run, so they are untested on the real services.
+
+In a default build, locations that start with gs, s3, or abfss are still refused with a message that says not built, and exit code 3.
+
+• Secret store adapters for any cloud are not built, so only environment and file references work.
+
+• The serve command and the REST interface are not built.
+
+REST here means a web interface that other programs call over the network.
+
+• The thin libraries for Python, Java, JavaScript or TypeScript, Go, and C Sharp are not built.
+
+• The WhyLogs and Evidently importers, the observability log importers, and the warehouse history stores are not built, and neither is the interval timer loop for scheduled runtime checks.
+
+• Full JSON Schema validation of inputs inside the program is not built.
+
+The program checks a header and parses typed values instead.
+
+• Restriction of local file paths to one folder is not built, so a caller who controls the arguments can read any file the user can read.
+
+• A security review, a software bill of materials, any release, tag, container image, or published crate do not exist.
+
+Testing and portability limits follow.
+
+• Everything was tested on one machine, running Linux on an x86_64 processor.
+
+The macOS and Windows systems were not tested.
+
+• No cloud platform was tested against the real service, because no cloud account, credential, or network call was used, the simulated stores check translation, error mapping, and request shape only, and the emulators can differ from the real services.
+
+Under the project's rule that a platform is supported only after its tests pass, only the open source local path on Linux is claimed.
+
+• The claim of the same answer on every platform is shown only as two identical digests on one machine, which proves repeatability there and nothing more.
+
+• The conformance fixtures are snapshots recorded from the program, so a shared misunderstanding of a rule would be repeated in both the code and the expected output.
+
+• The SARIF output was checked only for its required structure by a test, and it was not checked against the official SARIF schema.
+
+• Two cases are untested: a webhook that answers slowly and must time out, and a rolling baseline with fewer windows than the window count in rolling-only mode.
+
+• Input files up to 256 mebibytes are read whole into memory.
+
+• The detection check, that every injected drift at or above a fail limit gave a failing result and no clean fixture did, covers the fixtures only and not real data.
+
+• The target that a new user runs a first check in under ten minutes was not tested with any new user, and the scenarios were not run on a clean second machine from the published instructions.
+
+• Eleven commands were planned and ten work, so the checklist item that all commands exist is not met.
+
+The review items left for the Owner are the exit code mapping, the transform hash rule, the policy_missing and feature_presence findings, the treatment of over-long waivers, the example thresholds and the drill example, and the fact that conformance expectations were recorded and not written first by hand.
+
+Reproducing The Results
+
+The steps below were run for this paper.
+
+They need the Rust toolchain, which includes the cargo program, and a copy of the repository.
+
+Move into the repository folder, then build and test.
+
+cargo build --release
+
+cargo test
+
+Run the worked example.
+
+target/release/skew_guard_graph check --baseline conformance/fixture_psi_fail/baseline.json --candidate conformance/fixture_psi_fail/candidate.json --policy conformance/fixture_psi_fail/policy.json --graph conformance/fixture_psi_fail/graph.json --current-time 2026-12-23T00:00:00Z --output-format text
+
+echo $?
+
+Ask what a plus 1.0 shift would do, expecting a failure.
+
+target/release/skew_guard_graph simulate --graph conformance/fixture_psi_fail/graph.json --policy conformance/fixture_psi_fail/policy.json --inject-drift feature=income,shift=+1.0 --expect-verdict fail --output-format text
+
+List the models hurt by a feature.
+
+target/release/skew_guard_graph blast_radius --graph conformance/fixture_blast_radius_diamond/graph.json --feature a
+
+Check a policy file.
+
+target/release/skew_guard_graph validate_policy --policy conformance/fixture_psi_fail/policy.json
+
+List the published schemas.
+
+target/release/skew_guard_graph schema
+
+Every fixture folder holds a case file whose arguments can be run the same way, after replacing the text {fixture} with the folder path.
+
+One caution applies.
+
+The two runtime fixtures that use a rolling baseline append to a history file inside their folder when run, so after trying them, restore the folder with git checkout -- conformance.
+
+Conclusion
+
+Skew Guard Graph version 0.1.0 shows that a small, plain program can turn the scattered evidence of feature drift into one decision with a named reason, a named owner, and a named list of models at risk.
+
+It does this by comparing sketches instead of raw data, by judging only from a written policy, by refusing to alarm on thin samples, and by keeping the health score apart from the verdict.
+
+The evidence so far is honest but small.
+
+It consists of 71 passing tests in the default build and 100 with the cloud features on, including 21 run against four free emulator programs, 30 recorded fixtures, one independent recomputation of a metric, and a few single timing runs, all on one Linux machine and all on synthetic fixtures.
+
+It does not show that the example thresholds suit any real team, that the graph adds value beyond per-feature checks in practice, or that the tool behaves the same on other platforms.
+
+The next steps are the ones listed in Limitations And What Is Not Built: real tests of the cloud adapters on each real cloud, including the Google write path against real Google, the web service, the language libraries, testing on all four platforms, and a security review.
+
+Until then, the tool can be tried on a local machine, and its results should be judged on that basis.
+
+The code is open source under the Apache-2.0 license.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

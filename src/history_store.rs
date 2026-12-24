@@ -2,6 +2,8 @@
 use crate::data_model::GuardNode;
 // Import the error helpers - Purpose: Report bad history lines
 use crate::error_model::{error_model_from_json, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check_lines;
 // Import the storage trait - Purpose: Keep history in plain files
 use crate::storage_adapter::StorageAdapter;
 // Import the serialization traits - Purpose: Write JSON Lines
@@ -59,6 +61,8 @@ impl<'a> JsonLinesHistory<'a> {
         if !self.storage.storage_adapter_exists(&location) { return Ok(Vec::new()); }
         // Read the file bytes - Purpose: Load the records
         let bytes = self.storage.storage_adapter_read(&location)?;
+        // Refuse a repeated key on any line first - Purpose: Tampered storage must not be read silently
+        repeated_json_key_checking_check_lines(&bytes, &location)?;
         // Return each non-empty line parsed as a record - Purpose: Reject damaged lines loudly
         String::from_utf8_lossy(&bytes).lines().filter(|line| !line.trim().is_empty()).map(|line| serde_json::from_str(line).map_err(|error| error_model_from_json(&error, &location))).collect()
     }

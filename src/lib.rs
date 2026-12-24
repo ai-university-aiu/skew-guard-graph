@@ -70,6 +70,8 @@ pub mod policy;
 pub mod policy_model;
 // Declare the module pre_promotion_gate - Purpose: Expose it as part of the library
 pub mod pre_promotion_gate;
+// Declare the module repeated_json_key_checking - Purpose: Expose it as part of the library
+pub mod repeated_json_key_checking;
 // Declare the module report_model - Purpose: Expose it as part of the library
 pub mod report_model;
 // Declare the module runtime_evaluation - Purpose: Expose it as part of the library
