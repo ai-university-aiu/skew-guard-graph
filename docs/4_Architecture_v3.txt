@@ -1,0 +1,300 @@
+4_Architecture_v3.txt
+Repository: skew-guard-graph - Version 3 - 2026-12-23
+
+ARCHITECTURE OF SKEW GUARD GRAPH
+
+This document describes the planned structure of the tool, and nothing in it has been built yet.
+
+It turns the requirements of the Specification into components, boundaries, and technology choices, and every choice is justified against the Definition.
+
+Terms are defined where they first appear, and a module is one named part of the code that hides one decision behind a stable boundary.
+
+THE GUIDING SHAPE
+
+The core is a pure calculation engine that takes files in and gives reports out, and it never talks to a network or to a cloud.
+
+Everything that touches the outside world sits in an adapter, which is a thin piece of code that translates between the core's stable interface and one platform's services.
+
+This follows the idea of information hiding, where each hard or changeable decision is hidden inside exactly one module.
+
+TECHNOLOGY CHOICES
+
+• The language is Rust, because the Owner decided it in The Language Reach Commandment, and because it compiles to one self-contained program file with no runtime to install.
+
+• The package is one crate, which is Rust's word for a package of code, holding one library and one command-line program.
+
+• The command-line program is a thin shell over the library, so that every capability exists once.
+
+• Data files are JavaScript Object Notation (JSON), because it is open, readable, and reachable from every language.
+
+• Hashes are SHA-256 (Secure Hash Algorithm, 256-bit), because it is a widely implemented open standard.
+
+• The web service uses the Representational State Transfer (REST) style over Hypertext Transfer Protocol (HTTP), because every language and every continuous integration system can call it.
+
+• The license is Apache-2.0, and the repository carries a software bill of materials in the open SPDX (Software Package Data Exchange) format.
+
+CRATE LAYOUT
+
+• Cargo.toml names the crate skew_guard_graph, lists the cargo features, and pins every dependency to an exact version, where a cargo feature is a switch that includes optional code at build time.
+
+• src/lib.rs exposes the library, and src/main.rs holds only argument reading and a call into the library.
+
+• src/ holds one file per module named below, and the directory src/platform_adapter/ holds the files for the four platforms.
+
+• schemas/ holds the published JSON Schema files, and conformance/ holds the shared fixtures and expected outputs.
+
+• libraries/ holds the thin official libraries, examples/ holds sample files, and docs/ holds the seven documents.
+
+• The cargo features that were built are google_cloud, amazon_web_services, and microsoft_azure, plus the shared base feature cloud_storage that all three switch on, and the open source local path needs none of them.
+
+• The platform_ prefixed names and history_postgresql in the first version of this document were the plan, and history_postgresql is not built.
+
+MODULE LIST
+
+• data_model: the typed forms of every schema, with no behavior beyond checking field rules.
+
+• schema_registry: the published JSON Schema files, embedded in the program, and the check that a document conforms.
+
+• sketch: validation, conversion to shares, re-binning, and merging of distribution sketches.
+
+• importer: readers for TensorFlow Data Validation statistics, WhyLogs profiles, Evidently snapshots, Prometheus histogram text, native sketch JSON, and generic summary tables, each turning its format into guard nodes.
+
+• metric: the four distribution metrics, each a pure function of two sketches.
+
+• policy: loading, validation, and matching of policy files.
+
+• waiver: finding the active or expired waiver for a feature and a metric.
+
+• sample_guard: the rule that blocks statistical breaches when samples are too few.
+
+• pre_promotion_gate: classification of values and evaluation of each feature, and the check command.
+
+• health_score: node and graph scores.
+
+• graph: building the guard graph, rejecting cycles, and sorting.
+
+• blast_radius: the downstream traversal that lists affected models.
+
+• shadow_diff: building sketches from mirrored observations and scoring divergence.
+
+• simulation: injecting drift into a sketch and predicting the verdict.
+
+• runtime_evaluation: scheduled evaluation of a production window against fixed and rolling baselines.
+
+• alert: creation, severity, recommended action, and grouping of alerts.
+
+• dispatch: routing, deduplication, retry, and delivery of alerts.
+
+• output_format: renderers for JSON, DOT (a text language for describing graphs), SARIF (Static Analysis Results Interchange Format, a standard for check results that code review tools understand), and the Prometheus text format (a plain-text way of listing monitoring numbers), canonical JSON, and the report digest.
+
+• command_line: argument reading, the eleven commands, and the exit code rule.
+
+• rest_interface: the web routes, which call the same library functions as the commands.
+
+• error_model: the one error type and its mapping to exit codes and HTTP statuses.
+
+• repeated_json_key_checking: one small checker that walks a JSON document with a visitor, which is a small piece of code that a parsing library calls for each kind of value it meets, keeps the key set of every object, and refuses the first repeated key, with a second function that does the same for each line of a JSON Lines file.
+
+• observability: structured logs and the tool's own metrics.
+
+• storage_adapter, secret_adapter, notification_adapter, and history_store: the four boundary traits, which are sets of abilities that the core requires of the outside world.
+
+Every function name begins with the full name of its module, such as metric_compute and dispatch_send_alerts, and type names are capitalized whole words such as GuardNode.
+
+THE CORE AND THE EDGE
+
+• The core modules are data_model, schema_registry, sketch, metric, policy, waiver, sample_guard, pre_promotion_gate, health_score, graph, blast_radius, shadow_diff, simulation, alert, and output_format.
+
+• The core modules never read a file, open a network connection, read the clock, or call a vendor Software Development Kit (SDK), which is the code library a vendor supplies for using its services.
+
+• Time enters the core only as an argument called current_time, so that verdicts never depend on the clock.
+
+• The edge modules are importer, dispatch, runtime_evaluation, command_line, rest_interface, and the adapters, and they pass plain values into the core.
+
+• A build-time test fails if any core module imports an adapter or a vendor crate, which enforces requirement_core_without_vendor_software.
+
+DATA FLOW FOR THE CHECK COMMAND
+
+• command_line reads the arguments and asks storage_adapter for the three input locations.
+
+• importer turns the baseline and candidate files into guard nodes, and policy loads the policy file.
+
+• pre_promotion_gate asks policy, waiver, sample_guard, and metric for each feature, and builds findings.
+
+• alert and blast_radius turn findings into alerts with the affected models, and health_score summarizes.
+
+• output_format renders the report, computes its digest, and optionally writes DOT and SARIF.
+
+• command_line chooses the exit code and storage_adapter writes the outputs.
+
+DATA FLOW FOR RUNTIME EVALUATION
+
+• runtime_evaluation reads the newest production sketches and the earlier windows from history_store.
+
+• It builds rolling baselines with sketch, evaluates with pre_promotion_gate, and records the window in history_store.
+
+• dispatch groups and deduplicates alerts, resolves secrets through secret_adapter, and sends through notification_adapter.
+
+• The delivery results join the report, and a failed delivery changes only the exit code and never the verdict.
+
+DATA FLOW FOR SHADOW DIFFING
+
+• shadow_diff receives observation batches from files or from the REST route and groups them by feature.
+
+• It builds paired sketches, treats production as the baseline and the candidate as the candidate, and reuses pre_promotion_gate for scoring.
+
+• The service keeps recent batches in memory up to a stated limit and spills summaries to history_store.
+
+STORAGE ADAPTER DESIGN
+
+• The storage_adapter trait offers four abilities: read the bytes at a location, write bytes to a location atomically, list the locations under a prefix, and say whether a location exists.
+
+• Atomic means that a reader sees either the whole old file or the whole new file, never a half-written one, and each adapter uses its platform's own way to achieve this.
+
+• The location parser reads the scheme of a location and selects the adapter: a plain path or file: for local files, gs:// for Google Cloud Storage, s3:// for Amazon Simple Storage Service, and abfss:// for Azure Data Lake Storage and Azure Blob Storage.
+
+• The local adapter is always compiled in, so the open source path needs no cloud account.
+
+• The three cloud adapters sit behind their cargo features, and each may use that vendor's client code or plain signed web calls, because the vendor code lives only in the adapter.
+
+• Every adapter is tested against the same contract tests, so that a new platform can be added or fixed without changing the core.
+
+SECRET ADAPTER DESIGN
+
+• The secret_adapter trait offers one ability: resolve a secret reference to its value for one use.
+
+• The reference forms are environment:NAME, file:PATH, google-secret-manager://, aws-secrets-manager://, and azure-key-vault://.
+
+• Resolved values are held in memory only for the call that needs them, and they are never written to a log, a report, or an error message.
+
+NOTIFICATION ADAPTER DESIGN
+
+• The notification_adapter trait offers one ability: deliver a payload built for a channel and report success or failure.
+
+• The channels are slack (a chat message through an incoming webhook), pagerduty (an event sent to the PagerDuty events interface), github_checks (a check run attached to a commit), and webhook (a generic JSON post).
+
+• These channels are already platform-neutral, so one implementation serves all four platforms.
+
+• Continuous integration steps need no adapter, because the exit code and the SARIF file are the contract, and example pipeline files for GitHub Actions, Google Cloud Build, Amazon Web Services (AWS) CodeBuild, and Azure Pipelines live in examples/.
+
+HISTORY STORE DESIGN
+
+• The history_store trait offers abilities to append a window record, read the last several windows of a feature, and record that an alert was sent.
+
+• The default implementation writes JSON Lines files through storage_adapter, so it works on every platform with no database, where JSON Lines means one JSON document per line.
+
+• The history_postgresql feature adds a PostgreSQL implementation, which works on all four platforms because PostgreSQL itself is open source.
+
+• Google BigQuery, Amazon Redshift, and Azure Synapse Analytics implementations are planned as separate cargo features, and each is listed as supported only after its tests pass.
+
+PLATFORM ADAPTER MATRIX
+
+• The open source path: local files, PostgreSQL or JSON Lines history, environment and file secrets, and webhooks.
+
+• Google Cloud Platform: Google Cloud Storage, Google Secret Manager, BigQuery history, and Cloud Build example.
+
+• Amazon Web Services: Amazon Simple Storage Service, AWS Secrets Manager, Redshift history, and CodeBuild example.
+
+• Microsoft Azure: Azure Data Lake Storage, Azure Key Vault, Synapse Analytics history, and Azure Pipelines example.
+
+• The repository publishes a compatibility matrix that lists each platform and each feature with its tested status, and a cell says tested only after the conformance suite has passed there.
+
+REST INTERFACE DESIGN
+
+• rest_interface serves the routes in the Specification under the prefix /v1, and each handler calls the same library function as its matching command.
+
+• Request and response bodies use the same schemas as the files, so a client built for the command-line output works unchanged.
+
+• Authentication uses a bearer token that is resolved through secret_adapter, where a bearer token is a secret string sent in a request header, and the service refuses to start without one unless it listens only on the loopback address, which is an address that only the same machine can reach.
+
+• Transport Layer Security (TLS) is expected in front of the service, and the service can terminate TLS itself when given a certificate reference.
+
+• The evaluation interval runs as a timer inside serve, and each evaluation uses the same code path as the evaluate command.
+
+ERROR MODEL
+
+• error_model defines one error type with the kinds named in the Specification, each carrying a message, a location pointer, and a remediation sentence.
+
+• Each kind maps to one exit code and one HTTP status: schema and configuration kinds map to exit code two and status four hundred, storage kinds map to three and status five hundred two, delivery failure maps to four, and internal_fault maps to five and status five hundred.
+
+• Errors never swallow the cause, and the program never continues silently after an unreadable or unparseable input.
+
+• A JSON input that repeats a key is refused as schema_invalid, which is exit code two, by repeated_json_key_checking, and every reader of a JSON file calls the checker first and then its existing parsing, so valid documents and malformed documents behave exactly as they did before.
+
+• The error_report document is printed to standard error, which is the stream a program uses for messages about problems, as JSON in the command-line program and returned as the body in the REST interface.
+
+SECURITY
+
+• Secrets appear only as references in files, and observability redacts any value that came from secret_adapter.
+
+• Local paths are normalized, and a path that escapes the allowed working directory is refused.
+
+• Input files are size-limited and parsed with limits on depth, so that a hostile file cannot exhaust memory.
+
+• Repeated keys are refused before parsing, because the parser would otherwise let the last value win without a word, and the check runs after the storage adapter has applied the 256 mebibyte size limit, so it never reads more than the tool already reads.
+
+• Webhook destinations must use Hypertext Transfer Protocol Secure (HTTPS), which is HTTP with encryption, and may be restricted to an allowed list in the policy file, which blocks a policy edit from sending data to an unknown host.
+
+• Dependencies are pinned, audited for known vulnerabilities in the build, and limited to those the open source license allows.
+
+• The service runs with the least permission it needs, and the example deployments grant read access to input locations and write access only to the output and history locations.
+
+OBSERVABILITY
+
+• Logs are JSON Lines on the standard error stream, with a level, a module name, an event name, and the report identifier, and never a secret.
+
+• The service exposes its own gauges in the Prometheus text format, such as skew_guard_graph_check_duration_seconds and skew_guard_graph_alert_delivery_failures_total.
+
+• An optional OpenTelemetry (an open standard for traces and metrics) export is planned behind a cargo feature.
+
+• Each command logs the digest of its inputs and the digest of its report, so that two runs can be compared at a glance.
+
+DETERMINISM DESIGN
+
+• The core sorts features, nodes, edges, and models by identifier before it loops over them.
+
+• It uses 64-bit floating-point numbers with a fixed order of operations and no parallel sum whose order can change.
+
+• Parallel work, where used, collects results into a sorted structure before any number is combined.
+
+• Canonical JSON writes keys in sorted order, uses the shortest text that reads back exactly, and has no extra spaces.
+
+• The report digest excludes identifiers, timestamps, and the platform label, so that the same inputs give the same digest on every platform.
+
+HOW THE THIN LIBRARIES WRAP THE PROGRAM
+
+• Each official library for Python, Java, JavaScript or TypeScript, Go, and C Sharp starts the command-line program as a child process, which is a program started by another program, with the flag output-format json, or calls the REST interface, and parses the result.
+
+• A library function exists for each command, takes the same inputs, and returns a typed form of the same schema.
+
+• A library holds no decision logic, so it cannot disagree with the core.
+
+• A library pins the version of the program it wraps and refuses to run against a different major version.
+
+• The shared conformance suite runs every library against the same fixtures, and a library may claim a language only after it returns answers identical to the core.
+
+• Python is built first, and a later option is to call the Rust library through a C-compatible interface, which is a standard way for different languages to call each other.
+
+REFLECTION ON ALTERNATIVES
+
+• A database-backed service was rejected as the core, because it would make a cloud account or a database a prerequisite.
+
+• A plug-in system for metrics was postponed, because a fixed set of four metrics keeps verdicts comparable across teams.
+
+• Wrapping the program was chosen over a foreign-function layer at first, because it is simpler, safer, and enough for the contract.
+
+CHECK AGAINST THE BUILDING TEAM
+
+• The design assumes a small team led by the Owner, so the module list is deliberately short and each module is small enough for one person to hold.
+
+• Conway's Law says a system copies the communication shape of its builders, and a single crate with clear boundaries suits a single small team.
+
+ARCHITECTURE CHANGE LOG
+
+• 2026-12-23: the first version of the Architecture, written to match the first version of the Specification.
+
+• 2026-12-23: the second version of the Architecture, which states the real name of the shared base feature, cloud_storage, and records that it was renamed from cloud_common because the old name was not the name this document and the other documents use for the shared cloud storage file.
+
+• The three provider feature names did not change, and the default build still pulls in no cloud dependency.
+
+• 2026-12-23: the third version of the Architecture, which adds the module repeated_json_key_checking, its place before every JSON reader, and the security reason for it.

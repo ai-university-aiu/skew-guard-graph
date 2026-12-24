@@ -6,6 +6,8 @@ use crate::data_model::{GuardGraph, GuardNode, Stage};
 use crate::dot_format::dot_format_render;
 // Import the error helpers - Purpose: Report bad input
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the graph loader - Purpose: Read guard graphs
 use crate::graph::graph_load;
 // Import the importer - Purpose: Read sketch files
@@ -113,6 +115,8 @@ pub fn command_support_load_graph(services: &Services, location: &str) -> GuardR
 pub fn command_support_load_report(services: &Services, location: &str) -> GuardResult<GuardReport> {
     // Read the bytes - Purpose: Get the file
     let bytes = services.storage.storage_adapter_read(location)?;
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(&bytes, location)?;
     // Parse the report - Purpose: Reject malformed files
     let report: GuardReport = serde_json::from_slice(&bytes).map_err(|error| error_model_from_json(&error, location))?;
     // Refuse other files - Purpose: Name the expected schema

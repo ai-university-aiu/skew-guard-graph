@@ -12,6 +12,8 @@ use crate::dispatch::{dispatch_send_alerts, DispatchContext};
 use crate::dot_format::dot_format_render;
 // Import the error helpers - Purpose: Report faults
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the graph builder - Purpose: Answer build_graph
 use crate::graph::graph_build;
 // Import the history store - Purpose: Remember sends
@@ -31,8 +33,12 @@ use serde_json::json;
 fn command_graph_read_list<T: for<'de> serde::Deserialize<'de>>(services: &Services, location: &Option<String>, key: &str) -> GuardResult<Vec<T>> {
     // Return an empty list when no location was given - Purpose: Make the file optional
     let Some(place) = location else { return Ok(Vec::new()); };
+    // Read the file bytes - Purpose: Check them before parsing
+    let bytes = services.storage.storage_adapter_read(place)?;
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(&bytes, place)?;
     // Parse the file - Purpose: Read the JSON
-    let value: serde_json::Value = serde_json::from_slice(&services.storage.storage_adapter_read(place)?).map_err(|error| error_model_from_json(&error, place))?;
+    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|error| error_model_from_json(&error, place))?;
     // Create the list value - Purpose: Accept both layouts
     let list = if value.is_array() { value } else { value.get(key).cloned().unwrap_or(serde_json::Value::Null) };
     // Return the typed list - Purpose: Reject bad entries

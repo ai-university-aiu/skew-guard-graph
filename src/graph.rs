@@ -2,6 +2,8 @@
 use crate::data_model::{data_model_normalize_node, GuardEdge, GuardGraph, GuardNode, ModelReference, Relation};
 // Import the error helpers - Purpose: Report graph faults
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the sorted collections - Purpose: Keep every walk in a fixed order
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -94,6 +96,8 @@ pub fn graph_build(graph_identifier: &str, mut nodes: Vec<GuardNode>, mut edges:
 
 // Define a function called graph_load with bytes and a location - Purpose: Read and recheck a guard_graph file
 pub fn graph_load(bytes: &[u8], location: &str) -> GuardResult<GuardGraph> {
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(bytes, location)?;
     // Parse the bytes as a guard graph - Purpose: Reject malformed files
     let graph: GuardGraph = serde_json::from_slice(bytes).map_err(|error| error_model_from_json(&error, location))?;
     // Conditional block: If the schema name is wrong then perform the following actions - Purpose: Refuse other files

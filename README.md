@@ -21,7 +21,9 @@
 
 Version 0.1.0 is working, tested Rust code: a library and a command-line program.
 
-**Tested:** `cargo test` ran 55 tests with 0 failures in the default build, and 83 with `--all-features` (21 of those are emulator tests that run only with `EMULATOR_TESTS=1`), including a 29-fixture conformance suite, hand-written-fake boundary tests, property tests, simulated cloud tests, and tests against three free open source storage emulators. `cargo build --release` and `cargo clippy` (0 warnings) are clean with and without the cloud features. Everything was tested on one machine, Linux x86_64.
+**Tested:** `cargo test` ran 71 tests with 0 failures in the default build, and 100 with `--all-features` (21 of those are emulator tests that run only with `EMULATOR_TESTS=1`, and they were not re-run for the repeated-key change), including a 30-fixture conformance suite, hand-written-fake boundary tests, property tests, simulated cloud tests, and tests against three free open source storage emulators. `cargo build --release` and `cargo clippy` (0 warnings) are clean with and without the cloud features. Everything was tested on one machine, Linux x86_64.
+
+**Repeated JSON keys are refused:** a JSON input in which one object repeats a key is refused with exit code 2, naming the key, its line, and its column, and it is never read with the last value silently winning.
 
 **NOT BUILT:**
 
@@ -32,7 +34,7 @@ Version 0.1.0 is working, tested Rust code: a library and a command-line program
 - Secret stores other than `environment:NAME` and `file:PATH`, the WhyLogs and Evidently importers, warehouse history stores, and the interval timer.
 - A security review, a release, or a published crate.
 
-The threshold values in the fixtures are starting points, not validated findings. See the [Completion](docs/6_Completion_v6.txt) for the full honest status.
+The threshold values in the fixtures are starting points, not validated findings. See the [Completion](docs/6_Completion_v7.txt) for the full honest status.
 
 ### Compatibility matrix
 
@@ -147,13 +149,13 @@ Commands: `build_graph`, `check`, `shadow_diff`, `evaluate`, `blast_radius`, `si
 | Document | What it holds |
 |---|---|
 | [Definition](docs/1_Definition_v1.txt) | what the tool is, what it is not, and why it exists (the vision) |
-| [Specification](docs/2_Specification_v1.txt) | the full product requirements |
-| [Pseudocode](docs/3_Pseudocode_v1.txt) | every algorithm, written in English Readable Code |
-| [Architecture](docs/4_Architecture_v2.txt) | the Rust design and the platform adapters |
-| [Refinement](docs/5_Refinement_v6.txt) | the tests as run, measured results, and decisions to review |
-| [Completion](docs/6_Completion_v6.txt) | the honest status report (what is built and what is NOT BUILT) |
-| [Demonstration](docs/7_Demonstration_v5.txt) | which demonstration scenarios were run and what they showed |
-| [Announcing paper](paper/skew_guard_graph_paper_v4.txt) | the scientific paper that announces version 0.1.0 and its optional cloud adapters, with its evidence and its limits |
+| [Specification](docs/2_Specification_v2.txt) | the full product requirements |
+| [Pseudocode](docs/3_Pseudocode_v2.txt) | every algorithm, written in English Readable Code |
+| [Architecture](docs/4_Architecture_v3.txt) | the Rust design and the platform adapters |
+| [Refinement](docs/5_Refinement_v7.txt) | the tests as run, measured results, and decisions to review |
+| [Completion](docs/6_Completion_v7.txt) | the honest status report (what is built and what is NOT BUILT) |
+| [Demonstration](docs/7_Demonstration_v6.txt) | which demonstration scenarios were run and what they showed |
+| [Announcing paper](paper/skew_guard_graph_paper_v5.txt) | the scientific paper that announces version 0.1.0 and its optional cloud adapters, with its evidence and its limits |
 
 ## How it is built
 

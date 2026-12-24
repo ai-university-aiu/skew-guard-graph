@@ -1,0 +1,1 @@
+{"error_kind":"schema_invalid","location":"{fixture}/policy.json","message":"The file repeats the key \"maximum_waiver_days\" at line 7 column 23","remediation":"Remove the repeated key so that each key appears once in each object"}

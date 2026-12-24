@@ -2,6 +2,8 @@
 use crate::data_model::{DistributionSketch, GuardNode, SketchKind, Stage};
 // Import the error helpers - Purpose: Report bad files
 use crate::error_model::{error_model_from_json, error_model_new, ErrorKind, GuardResult};
+// Import the repeated key checker - Purpose: Refuse a repeated key before parsing
+use crate::repeated_json_key_checking::repeated_json_key_checking_check;
 // Import the JSON value - Purpose: Walk the statistics document
 use serde_json::Value;
 
@@ -69,6 +71,8 @@ fn importer_tensorflow_sketch(feature: &Value, location: &str) -> GuardResult<Op
 
 // Define a function called importer_tensorflow_parse with bytes, a stage and a location - Purpose: Read a TensorFlow Data Validation statistics file in its JSON form
 pub fn importer_tensorflow_parse(bytes: &[u8], stage: Stage, location: &str) -> GuardResult<Vec<GuardNode>> {
+    // Refuse a repeated key first - Purpose: Never let the last value silently win
+    repeated_json_key_checking_check(bytes, location)?;
     // Parse the JSON - Purpose: Walk the document
     let root: Value = serde_json::from_slice(bytes).map_err(|error| error_model_from_json(&error, location))?;
     // Create the list called features of the first dataset - Purpose: Use the first dataset only
