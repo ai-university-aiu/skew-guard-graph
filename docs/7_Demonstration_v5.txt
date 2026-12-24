@@ -1,0 +1,138 @@
+7_Demonstration_v5.txt
+Repository: skew-guard-graph - Version 5 - 2026-12-23
+
+DEMONSTRATION OF SKEW GUARD GRAPH
+
+This document records which of the planned scenarios were run on 2026-12-23 and what they showed, and it marks every scenario that was not run.
+
+The chosen shape is still a Proof of Concept, meaning a small focused build that proves one doubted capability.
+
+All runs below used the release program on one machine, a Linux x86_64 laptop with a 12th Generation Intel Core i7-12700H and Rust 1.96.0, with the fixed clock flag --current-time 2026-12-23T00:00:00Z so that results can be repeated.
+
+HOW TO REPEAT THEM
+
+• Build with the command cargo build --release, which produces target/release/skew_guard_graph, or cargo build --release --all-features to include the three cloud adapters.
+
+• The inputs are the folders under conformance, for example conformance/fixture_psi_fail, each holding a baseline, a candidate, a policy, and a graph file.
+
+• The example thresholds in those policy files are a starting point and not a validated finding.
+
+SCENARIOS ON THE OPEN SOURCE LOCAL PLATFORM
+
+• scenario_clean_promotion (run): check on fixture_clean_pair gave Verdict Pass, exit code 0, and the line Nothing needs attention, with report digest beginning 78d5141a.
+
+• scenario_income_drift_blocks_release (run): check on fixture_psi_fail gave verdict fail, exit code 1, a critical alert with the recommended action page_owner, the explanation Feature income has psi 0.4717 at or above the fail limit of 0.2500, and a blast radius of model_credit at hop 1, and model_churn and model_offer at hop 2.
+
+• The same project also produced a warning case: fixture_psi_warn gave psi 0.1541, Verdict Warn, and exit code 0, and adding the flag --fail-on-warning turns that exit code into 1.
+
+• scenario_low_volume_quiet (run): fixture_low_volume_suppression, with 50 candidate samples and a minimum of 1000, gave insufficient_data, exit code 0, and no statistical breach, and the overall verdict showed as Warn.
+
+• scenario_drill_with_simulate (run, changed): the plan said a shift of plus 0.25 would fail, but the real result is psi 0.0638 and verdict pass, exit code 0 when the expected verdict is pass.
+
+• With shift plus 1.0 the verdict is fail with psi 0.9592, and with the flag expecting fail the exit code is 0 because the prediction matched, while a wrong expectation gives exit code 1.
+
+• scenario_blast_radius_lookup (run): blast_radius on the diamond fixture for feature a listed model_two, model_three, and model_one once each, in distance order.
+
+• scenario_policy_mistake_caught (run): validate_policy on fixture_waiver_missing_owner gave exit code 2 and the message that Waiver waiver_no_owner has no owner.
+
+• scenario_render_picture (run): render gave a DOT drawing in which income is colored tomato, and a SARIF file with one error result for the feature income, and dot accepted the drawing.
+
+• scenario_local_webhook (run, in a test): the test local_webhook starts a receiver on the loopback address, reads the address from an environment variable, and delivers a chat payload and a generic payload, and the address never appears in the output.
+
+• The dry run of the same command is recorded in fixture_dispatch_dry_run.
+
+SCENARIOS ON THE THREE CLOUDS
+
+No real cloud was contacted in any scenario, no credential was used, and each scenario below says whether it was run on the real platform or only against a simulation.
+
+• scenario_google_cloud_pipeline: adapter BUILT, run only against the free emulators fake-gcs-server 1.56.1 and the Google storage-testbench (see the emulator scenarios below), real run NOT RUN (untested).
+
+• scenario_amazon_web_services_pipeline: adapter BUILT, run only against the free emulator moto 5.2.7 (see the emulator scenarios below), real run NOT RUN (untested).
+
+• scenario_microsoft_azure_pipeline: adapter BUILT, run only against the free emulator Azurite 3.38.0 (see the emulator scenarios below), real run NOT RUN (untested).
+
+• scenario_default_build_refuses_cloud (run): the default release program, given check with the baseline s3://bucket/b.json, printed an error line with error_kind location_unreadable and the message that the s3 adapter is NOT BUILT in this build and needs the matching cargo feature, and exited with code 3.
+
+• scenario_built_adapter_refuses_bad_locations (run): the all-features release program, given the baseline gs://b/../x.json, then s3:// with no bucket, then abfss://box/path.json, each gave exit code 3 and a message naming the location and the reason (an unsafe path segment, a missing bucket name, and a missing account host), and none of them made a network request because they were refused before any request.
+
+• scenario_four_location_forms_simulated (run, in a test): the test four_location_forms_give_byte_identical_output_when_simulated copied three conformance fixtures into in-memory stores, ran check through gs://bucket, s3://bucket, and abfss://box@acct.dfs.core.windows.net locations, and found the same exit code and the same output bytes as the local run and as the recorded expected output, which proves the translation and not any real cloud.
+
+• scenario_exact_requests (run, in a test): a hand-written fake service recorded that a read asks for the object header and then the body, a write is one put, a list is one level under the prefix, and an exists check is one header request.
+
+• scenario_oversized_object (run, in a test): the fake reported a size above 256 mebibytes and only the header request was made, with exit code 3.
+
+• scenario_local_output_unchanged (run): the report of fixture_psi_warn had the checksum a3cf00af6d9a9024722e7cd5f2febf57 from the all-features release program and the same checksum from the version without the adapters.
+
+• scenario_same_answer_everywhere: NOT RUN across real platforms, and only the local repeat and the simulated repeat were done, in which fixture_four_platform_digest gave the digest bf9463cb62c4587b42ce3bae6e61a58d85c6a35df60f525e79f386aa25a4178e on both runs.
+
+SCENARIOS AGAINST THE FREE OPEN SOURCE EMULATORS
+
+These ran on 2026-12-23 with EMULATOR_TESTS=1 against moto on port 5001, fake-gcs-server on port 4443, the Google storage-testbench on port 9000, and Azurite on port 10000, all on the loopback address, and each is a test in tests/emulator_storage.rs, tests/emulator_google_testbench.rs, or tests/emulator_google_testbench_limits.rs.
+
+• scenario_emulator_roundtrip (run): bytes written and read back were identical for all 256 byte values, an empty object, and a 5 mebibyte object, and exists was true for present objects and false for an absent one, on Amazon and Azure through the adapter write, and on Google with objects placed by the emulator JSON upload interface.
+
+• scenario_emulator_sorted_listing (run): objects written out of order were listed one level deep in sorted order as full locations, with and without a trailing slash, on all three emulators.
+
+• scenario_emulator_missing_object (run): a missing object and a missing bucket each gave exit code 3 and named the location on all three emulators.
+
+• scenario_emulator_oversized_object (run, in a test): a wrapper around the real emulator client reported a size above 256 mebibytes, and only one header request went out and no body request, with exit code 3, on all three emulators, and no object that large was ever uploaded.
+
+• scenario_emulator_headline_check (run): the check command on fixture_four_platform_digest, fixture_psi_warn, and fixture_kl_div_fail gave the same exit code, output, and error text from emulator locations as from local files, apart from the location text, on all three emulators.
+
+• scenario_emulator_release_program (run): the all-features release program, given the fixture_psi_warn files placed in a moto bucket and the standard Amazon environment variables for the emulator, printed the same report as the local run apart from the location text and exited with code 0.
+
+• scenario_google_emulator_write (run, in a test): the adapter write to fake-gcs-server was refused with exit code 3, because that emulator does not implement the XML put request, and this is recorded as an emulator limit and not a real service result.
+
+• scenario_google_testbench_write_roundtrip (run, in a test): with the storage-testbench at 127.0.0.1:9000 and a forwarder that only adds the entity tag and modified time headers, the adapter wrote all 256 byte values, an empty object, and a 5 mebibyte object, and each read back byte for byte through the adapter and through the JSON interface, an overwrite replaced the bytes, and a write to a missing bucket gave exit code 3.
+
+• scenario_google_testbench_check_with_output (run, in a test): the check command on the three fixtures, with inputs the adapter itself wrote and with --out naming a Google location, gave the same exit code and error text as the local run, and the bytes stored in the testbench equalled the local output file apart from the location text.
+
+• scenario_google_testbench_direct_limit (run, in a test): with no forwarder the write landed in the testbench but the adapter reported exit code 3 because the reply lacks the entity tag and modified time, and the adapter list request was answered not found, and both are recorded as limits of that emulator.
+
+• scenario_emulator_cleanup (run): after the final run the emulators held no bucket or container created by these tests, and the testbench objects were removed through its JSON interface.
+
+RUNTIME ALERTING SCENARIOS
+
+• scenario_runtime_window_with_seasonal_shift (run): evaluate gave Verdict Warn with the text that income breaches the fixed baseline on psi 0.4717 but not the rolling baseline, so a seasonal shift is suspected, with exit code 0.
+
+• scenario_runtime_sudden_drift_pages_owner (partly run): evaluate gave Verdict Fail with psi 1.3817 and exit code 1, and the cooldown that sends nothing new inside the window is proved by the London test with fakes and not by two real sends.
+
+SHADOW DIFFING SCENARIO
+
+• scenario_shadow_pairs (run): the shadow_diff command on fixture_shadow_pairs gave Verdict Fail for the shifted text feature embedding_length with psi 0.5863, and the unshifted age feature gave psi 0.0002 and no finding, with exit code 1.
+
+SUCCESS CHECKS
+
+• Detection: every injected drift at or above a fail limit in the fixtures gave a critical or failing result, and no clean fixture did, which is a check on the fixtures only and not on real data.
+
+• Same answer: repeatable on one machine only.
+
+• Speed: check on 1000 features took 0.12 seconds, and no new-viewer ten-minute test was done.
+
+• Honesty: the scenarios were not run on a clean second machine from the published instructions.
+
+• Cloud: the simulated runs check translation, error mapping, and request shape only, and the emulator runs add real web requests to look-alike services, and neither says anything about credentials, permissions, speed, or behavior on a real service.
+
+WHAT THE DEMONSTRATION DOES NOT PROVE
+
+• It does not prove that the example thresholds are right for any real team.
+
+• It does not show live traffic mirroring, because the tool does not mirror traffic.
+
+• It does not show the Parquet importer or the warehouse history stores, which do not exist.
+
+• It makes no claim of support for any platform other than the open source local path on Linux, and the three cloud adapters are built and emulator tested but untested against the real clouds.
+
+• No screen recording exists.
+
+DEMONSTRATION CHANGE LOG
+
+• 2026-12-23: version one, the plan with every item marked planned.
+
+• 2026-12-23: version two, with each scenario marked run, changed, partly run, or not run.
+
+• 2026-12-23: version three, adding the cloud adapter scenarios, each marked as simulated or not run.
+
+• 2026-12-23: version four, adding the emulator scenarios and marking the real cloud scenarios as still NOT RUN.
+
+• 2026-12-23: version five, adding the Google storage-testbench write scenarios and their limits.
