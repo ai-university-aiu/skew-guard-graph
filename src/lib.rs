@@ -5,7 +5,7 @@ pub mod blast_radius;
 // Declare the module clock_adapter - Purpose: Expose it as part of the library
 pub mod clock_adapter;
 // Declare the module cloud_storage, built only with a cloud feature - Purpose: Keep the default build free of cloud dependencies
-#[cfg(feature = "cloud_common")]
+#[cfg(feature = "cloud_storage")]
 // Declare the cloud storage module - Purpose: Make the adapter available only when a cloud feature is on
 pub mod cloud_storage;
 // Declare the module command_arguments - Purpose: Expose it as part of the library
